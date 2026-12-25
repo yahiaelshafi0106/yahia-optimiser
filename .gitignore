@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+Thumbs.db
+*.log
+.yahya_optimizer_snapshot.json
+.env
+yahya-optimizer

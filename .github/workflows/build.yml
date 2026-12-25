@@ -1,0 +1,54 @@
+name: Build Cross-Platform Executables
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y nlohmann-json3-dev libspdlog-dev
+      - name: Build & Package Linux Executable
+        run: |
+          make linux
+          mv yahya-optimizer Yahya_Optimizer_Linux
+          chmod +x Yahya_Optimizer_Linux
+          tar -cJf Yahya_Optimizer_Linux.tar.xz Yahya_Optimizer_Linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yahya_Optimizer_Linux.tar.xz
+          path: Yahya_Optimizer_Linux.tar.xz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Package Windows Executable
+        shell: pwsh
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -static src/yahya_optimizer_win.cpp -o Yahya_Optimizer_Win.exe
+          Compress-Archive -Path Yahya_Optimizer_Win.exe -DestinationPath Yahya_Optimizer_Win.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yahya_Optimizer_Win.zip
+          path: Yahya_Optimizer_Win.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Package macOS Executable
+        run: |
+          make macos
+          chmod +x Yahya_Optimizer_Mac
+          tar -cJf Yahya_Optimizer_Mac.tar.xz Yahya_Optimizer_Mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yahya_Optimizer_Mac.tar.xz
+          path: Yahya_Optimizer_Mac.tar.xz

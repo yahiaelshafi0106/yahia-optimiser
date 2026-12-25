@@ -4,222 +4,411 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="UsfYEm_4hsYpMqQFAaSU0HiCc0twAlsAcIR3CXAGfhM" />
-    <title>Yahya Optimizer v5.0 – Ultimate Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Cairo:wght@300;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#00ffcc">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <title>Yahya Optimizer v5.2 – Ultimate Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@300;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --main-color: #00ffcc;
-            --bg-deep: #020202;
-            --card-gradient: linear-gradient(145deg, #0f0f0f, #050505);
-            --neon-shadow: 0 0 30px rgba(0, 255, 204, 0.6);
-            --success-color: #00ff00;
-            --error-color: #ff3333;
-            --toggle-bg: #1a1a1a;
+            --main-dim: rgba(0, 255, 204, 0.12);
+            --bg-deep: #020305;
+            --card-gradient: linear-gradient(145deg, #0d1117, #06080b);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --neon-shadow: 0 0 25px rgba(0, 255, 204, 0.35);
+            --success-color: #00ff66;
+            --warning-color: #ffaa00;
+            --error-color: #ff3b3b;
+            --toggle-bg: #1a1f26;
             --toggle-active: var(--main-color);
         }
 
-        * { box-sizing: border-box; transition: all 0.3s ease; }
+        * { box-sizing: border-box; }
 
         body {
             background-color: var(--bg-deep);
-            color: #ffffff;
+            color: #f0f4f8;
             font-family: 'Cairo', 'Orbitron', sans-serif;
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background-image: radial-gradient(circle at 50% 50%, #0a1a1a 0%, #020202 100%);
+            background-image:
+                radial-gradient(circle at 20% 10%, var(--main-dim) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(77, 107, 254, 0.06) 0%, transparent 45%);
         }
 
-        .wrapper { max-width: 1200px; margin: 30px auto; padding: 20px; }
+        .wrapper { max-width: 1240px; margin: 0 auto; padding: 24px 20px; }
 
         header {
             text-align: center;
-            padding: 30px 0;
-            border-bottom: 1px solid rgba(0, 255, 204, 0.1);
-            margin-bottom: 30px;
+            padding: 24px 0 22px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
         }
-h1{النسخه تحت التطوير}
+
+        .header-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255,255,255,0.04);
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+        }
+        .theme-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .theme-dot:hover, .theme-dot.active { transform: scale(1.18); border-color: #fff; }
+
+        .dev-pill {
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid rgba(255, 170, 0, 0.35);
+            color: var(--warning-color);
+            font-weight: 700;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .lang-btn:hover { border-color: var(--main-color); color: var(--main-color); }
+
         h1 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 3rem;
+            font-size: clamp(1.9rem, 4vw, 3rem);
             color: var(--main-color);
-            text-shadow: 0 0 30px var(--main-color);
+            text-shadow: var(--neon-shadow);
             margin: 0;
-            letter-spacing: 5px;
+            letter-spacing: 3px;
         }
+
         .version-badge {
             background: var(--main-color);
             color: #000;
-            padding: 5px 20px;
+            padding: 4px 14px;
             font-weight: 900;
-            border-radius: 3px;
-            font-size: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
             vertical-align: middle;
+            letter-spacing: 1px;
         }
+
+        .subtitle { color: #a7b4c2; margin: 10px 0 0; font-size: 1rem; }
 
         .ai-powered-by {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
-            gap: 12px;
-            margin-top: 15px;
-            font-size: 0.9rem;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: 0.88rem;
             color: #aaa;
         }
         .ai-powered-by .badge {
             padding: 4px 14px;
             border-radius: 30px;
-            background: rgba(255,255,255,0.05);
+            background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.08);
             font-weight: 700;
             font-size: 0.8rem;
         }
-        .badge.deepseek { border-color: #4D6BFE; color: #4D6BFE; }
-        .badge.claude { border-color: #D97706; color: #D97706; }
-        .badge.gemini { border-color: #4285F4; color: #4285F4; }
-        .badge.kimi { border-color: #FF6B6B; color: #FF6B6B; }
+        .badge.deepseek { border-color: #4D6BFE; color: #7890ff; }
+        .badge.claude { border-color: #D97706; color: #f59e0b; }
+        .badge.gemini { border-color: #4285F4; color: #60a5fa; }
+        .badge.kimi { border-color: #FF6B6B; color: #ff8787; }
 
         /* OS Detection & Downloads */
         .os-panel {
             background: var(--card-gradient);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            border: 1px solid #1a1a1a;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 16px;
         }
-        .os-icon { font-size: 3rem; }
-        .os-info { flex: 1; }
-        .os-info .os-name { font-size: 1.5rem; font-weight: bold; color: var(--main-color); }
-        .os-info .os-detail { font-size: 0.9rem; opacity: 0.6; }
+        .os-icon { font-size: 2.7rem; }
+        .os-info { flex: 1; min-width: 200px; }
+        .os-info .os-name { font-size: 1.35rem; font-weight: 900; color: var(--main-color); }
+        .os-info .os-detail { font-size: 0.88rem; color: #9aa7b4; margin-top: 3px; }
+
         .download-btn {
-            padding: 12px 30px;
+            padding: 10px 22px;
             background: var(--main-color);
             color: #000;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             font-weight: 900;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             cursor: pointer;
             text-decoration: none;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             box-shadow: var(--neon-shadow);
-            transition: 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
         }
-        .download-btn:hover { transform: scale(1.05); box-shadow: 0 0 50px rgba(0,255,204,0.8); }
-        .download-btn.alt { background: rgba(255,255,255,0.05); color: #fff; box-shadow: none; }
-        .download-btn.alt:hover { background: rgba(255,255,255,0.1); }
+        .download-btn:hover { transform: translateY(-2px); }
+        .download-btn.alt {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            box-shadow: none;
+            border: 1px solid var(--border-subtle);
+            font-size: 0.88rem;
+            padding: 8px 16px;
+        }
+        .download-btn.alt:hover { background: var(--main-dim); border-color: var(--main-color); color: var(--main-color); }
 
         .download-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
         }
         .download-card {
-            background: rgba(255,255,255,0.03);
-            padding: 20px;
-            border-radius: 15px;
+            background: rgba(255,255,255,0.025);
+            padding: 16px;
+            border-radius: 14px;
             text-align: center;
-            border: 1px solid #1a1a1a;
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.2s, transform 0.2s;
         }
-        .download-card .icon { font-size: 2.5rem; }
-        .download-card .label { font-weight: bold; margin: 10px 0 5px; }
-        .download-card .size { font-size: 0.8rem; opacity: 0.5; }
+        .download-card:hover { border-color: var(--main-color); transform: translateY(-2px); }
+        .download-card .icon { font-size: 2.1rem; }
+        .download-card .label { font-weight: 700; margin: 6px 0 2px; }
+        .download-card .size { font-size: 0.78rem; color: #7f8c9a; margin-bottom: 10px; }
 
         /* Status Bar */
         .status-container {
             background: var(--card-gradient);
-            padding: 20px 25px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            border: 1px solid #1a1a1a;
+            padding: 16px 22px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 20px;
-            position: relative;
-            overflow: hidden;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
         }
+        .status-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .status-dot {
-            width: 15px; height: 15px; border-radius: 50%;
-            background: var(--error-color);
-            box-shadow: 0 0 15px var(--error-color);
+            width: 13px; height: 13px; border-radius: 50%;
+            background: var(--warning-color);
+            box-shadow: 0 0 12px var(--warning-color);
+            flex-shrink: 0;
         }
-        .status-online .status-dot { background: var(--success-color); box-shadow: 0 0 20px var(--success-color); }
-        .status-text { font-size: 1.2rem; font-weight: bold; }
-        .status-offline .status-text { color: var(--error-color); }
+        .status-online .status-dot { background: var(--success-color); box-shadow: 0 0 16px var(--success-color); }
+        .status-text { font-size: 1rem; font-weight: 700; }
+        .status-demo .status-text { color: var(--warning-color); }
         .status-online .status-text { color: var(--success-color); }
 
-        /* Controls */
+        .boost-pill {
+            font-size: 0.88rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .boost-pill.active {
+            background: rgba(0, 255, 102, 0.12);
+            border-color: rgba(0, 255, 102, 0.45);
+            color: var(--success-color);
+        }
+
+        /* Presets */
+        .presets-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .presets-label { font-size: 0.9rem; color: #9aa7b4; font-weight: 700; margin-inline-end: 6px; }
+        .preset-btn {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            color: #e2e8f0;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .preset-btn:hover, .preset-btn.active {
+            background: var(--main-dim);
+            border-color: var(--main-color);
+            color: var(--main-color);
+        }
+
+        /* Panels & Grid */
         .controls-panel {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+        .two-col-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
-            margin-bottom: 30px;
+            margin-bottom: 22px;
         }
-        @media (max-width: 768px) { .controls-panel { grid-template-columns: 1fr; } }
+        @media (max-width: 880px) {
+            .controls-panel, .two-col-grid { grid-template-columns: 1fr; }
+        }
 
         .control-card {
             background: var(--card-gradient);
-            padding: 25px;
-            border-radius: 15px;
-            border: 1px solid #1a1a1a;
+            padding: 22px;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
         }
-        .control-card h3 { color: var(--main-color); margin-top: 0; }
+        .control-card h3 {
+            color: var(--main-color);
+            margin: 0 0 14px;
+            font-size: 1.12rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
         .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
         .btn {
-            padding: 12px 25px;
+            padding: 10px 20px;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             font-weight: 900;
             cursor: pointer;
-            font-size: 1rem;
-            transition: 0.2s;
+            font-size: 0.92rem;
+            font-family: inherit;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
         }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 7px; }
         .btn-start { background: var(--success-color); color: #000; }
-        .btn-start:hover { box-shadow: 0 0 30px rgba(0,255,0,0.5); transform: scale(1.02); }
         .btn-stop { background: var(--error-color); color: #fff; }
-        .btn-stop:hover { box-shadow: 0 0 30px rgba(255,0,0,0.5); transform: scale(1.02); }
-        .btn-restore { background: #ffaa00; color: #000; }
-        .btn-restore:hover { box-shadow: 0 0 30px rgba(255,170,0,0.5); }
-        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+        .btn-restore { background: var(--warning-color); color: #000; }
+        .btn-accent { background: var(--main-color); color: #000; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        .duration-input {
-            background: #111;
-            border: 1px solid #333;
-            color: #fff;
-            padding: 8px 12px;
-            border-radius: 6px;
-            width: 80px;
-            font-size: 1rem;
+        .duration-row {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
+        .duration-input, select.ui-select {
+            background: #090c10;
+            border: 1px solid #2b3440;
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+        .duration-input { width: 85px; }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 999px;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--main-color), var(--success-color));
+            transition: width 0.5s linear;
+        }
+
+        /* Monitor */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 600px) { .monitor-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .monitor-item {
+            background: rgba(0,0,0,0.45);
+            padding: 14px 10px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+        }
+        .monitor-item .value { font-size: 1.5rem; font-weight: 900; color: var(--main-color); font-family: 'Orbitron', sans-serif; }
+        .monitor-item .label { font-size: 0.78rem; color: #8c9aa8; margin-top: 4px; }
+        .sparkline { width: 100%; height: 28px; margin-top: 8px; display: block; }
 
         /* Toggles */
         .toggle-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 12px;
         }
-        @media (max-width: 600px) { .toggle-grid { grid-template-columns: 1fr; } }
-
         .toggle-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: rgba(255,255,255,0.03);
-            padding: 10px 15px;
-            border-radius: 8px;
-            border-left: 3px solid #333;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-inline-start: 3px solid #2c3540;
         }
-        .toggle-item.active { border-left-color: var(--main-color); background: rgba(0,255,204,0.05); }
-        .toggle-label { font-size: 0.9rem; }
+        .toggle-item.active { border-inline-start-color: var(--main-color); background: var(--main-dim); }
+        .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+        .toggle-label { font-size: 0.9rem; font-weight: 700; }
+        .toggle-desc { font-size: 0.76rem; color: #8c9aa8; }
+
         .toggle-switch {
             position: relative;
             width: 48px;
@@ -228,7 +417,7 @@ h1{النسخه تحت التطوير}
             background: var(--toggle-bg);
             border-radius: 13px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: 0.25s;
             border: 1px solid #333;
         }
         .toggle-switch.active { background: var(--toggle-active); border-color: var(--main-color); }
@@ -241,73 +430,227 @@ h1{النسخه تحت التطوير}
             height: 20px;
             background: #fff;
             border-radius: 50%;
-            transition: 0.3s;
+            transition: 0.25s;
         }
         .toggle-switch.active::after { left: 24px; background: #000; }
 
-        /* Monitor */
-        .monitor-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-        .monitor-item {
-            background: rgba(0,0,0,0.5);
-            padding: 15px;
+        /* DNS Benchmark */
+        .dns-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        .dns-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            padding: 10px 14px;
             border-radius: 10px;
-            text-align: center;
-            border: 1px solid #1a1a1a;
+            border: 1px solid var(--border-subtle);
         }
-        .monitor-item .value { font-size: 2rem; font-weight: 900; color: var(--main-color); }
-        .monitor-item .label { font-size: 0.8rem; opacity: 0.6; }
+        .dns-row.fastest { border-color: var(--success-color); background: rgba(0,255,102,0.07); }
+        .dns-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; max-width: 150px; }
+        .dns-bar-fill { height: 100%; background: var(--main-color); }
+
+        /* Process & Game Rows */
+        .list-table { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+        .list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-subtle);
+            font-size: 0.88rem;
+        }
+        .list-row.dimmed { opacity: 0.55; }
+        .badge-tag {
+            font-size: 0.74rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            color: #cbd5e1;
+        }
+
+        /* Activity Log */
+        .log-box {
+            background: #05070a;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 160px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.83rem;
+            line-height: 1.6;
+            color: #b7c4d1;
+        }
+        .log-entry { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 2px 0; }
+        .log-time { color: var(--main-color); margin-inline-end: 8px; }
 
         /* Feature List */
-        .features-section h2 {
-            text-align: center;
-            color: var(--main-color);
-            margin: 40px 0 30px;
-            font-size: 2rem;
+        .features-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 30px 0 18px;
         }
+        .features-header h2 { color: var(--main-color); margin: 0; font-size: 1.6rem; }
+        .feature-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .search-input {
+            background: #0c1016;
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            min-width: 210px;
+        }
+        .search-input:focus { outline: none; border-color: var(--main-color); }
+
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 14px;
         }
         .feature-box {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.025);
             padding: 15px;
-            border-right: 4px solid var(--main-color);
-            border-radius: 5px;
-            font-size: 0.85rem;
+            border-inline-start: 4px solid #2b3542;
+            border-radius: 8px;
+            font-size: 0.87rem;
             line-height: 1.5;
-            opacity: 0.7;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
         }
-        .feature-box.active-feature { opacity: 1; background: rgba(0,255,204,0.05); }
-        .feature-box:hover { background: rgba(0,255,204,0.08); transform: translateX(-5px); }
+        .feature-box.active-feature { border-inline-start-color: var(--main-color); background: var(--main-dim); }
+        .feature-box:hover { background: var(--main-dim); transform: translateY(-2px); }
+        .feature-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            color: #8c9aa8;
+        }
+        .feature-cat { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            inset-inline-end: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: #0e141c;
+            border: 1px solid var(--main-color);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: slideIn 0.2s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tutorial & Modal */
+        .tutorial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .tutorial-step {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 0.87rem;
+            line-height: 1.6;
+        }
+        .tutorial-step h4 { margin: 0 0 8px; color: var(--main-color); font-size: 0.98rem; }
+        .tutorial-code {
+            display: block;
+            background: #05070a;
+            border: 1px solid var(--border-subtle);
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            margin-top: 8px;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+        }
+        .badge-warn {
+            background: rgba(255, 170, 0, 0.16);
+            color: var(--warning-color);
+            border: 1px solid rgba(255, 170, 0, 0.4);
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid var(--main-color);
+            border-radius: 16px;
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: var(--neon-shadow);
+        }
+        .modal-box h3 { margin: 0 0 10px; color: var(--warning-color); }
+        .modal-box p { margin: 0 0 18px; color: #cbd5e1; font-size: 0.94rem; line-height: 1.6; }
 
         footer {
             text-align: center;
-            padding: 40px;
-            opacity: 0.3;
-            font-size: 0.8rem;
-            border-top: 1px solid #1a1a1a;
-            margin-top: 60px;
+            padding: 34px 20px;
+            color: #5e6b78;
+            font-size: 0.82rem;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 46px;
         }
-        .online-badge, .offline-badge { display: none; }
-        .status-online .online-badge { display: inline; color: var(--success-color); }
-        .status-offline .offline-badge { display: inline; color: var(--error-color); }
-        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div class="wrapper">
     <header>
-        <h1>YAHYA OPTIMIZER <span class="version-badge">V5.0 ULTIMATE</span></h1>
-        <p>تحكم كامل في محرك الأداء الأسطوري – 40 ميزة بقوة الذكاء الاصطناعي</p>
+        <div class="header-top-bar">
+            <span class="dev-pill" data-i18n="devBadge">🚀 الإصدار الكامل – متصل بالمحرك المحلي</span>
+            <div class="header-actions">
+                <div class="theme-dots" title="Themes">
+                    <span class="theme-dot active" style="background:#00ffcc" onclick="setTheme('#00ffcc', 'rgba(0,255,204,0.12)', this)"></span>
+                    <span class="theme-dot" style="background:#ff3b5c" onclick="setTheme('#ff3b5c', 'rgba(255,59,92,0.12)', this)"></span>
+                    <span class="theme-dot" style="background:#00ff66" onclick="setTheme('#00ff66', 'rgba(0,255,102,0.12)', this)"></span>
+                    <span class="theme-dot" style="background:#a855f7" onclick="setTheme('#a855f7', 'rgba(168,85,247,0.12)', this)"></span>
+                </div>
+                <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">English</button>
+            </div>
+        </div>
+        <h1>YAHYA OPTIMIZER <span class="version-badge">V5.2 ULTIMATE</span></h1>
+        <p class="subtitle" data-i18n="subtitle">تحكم كامل في محرك الأداء الأسطوري – 40 ميزة بقوة الذكاء الاصطناعي</p>
         <div class="ai-powered-by">
-            <span style="opacity:0.6;">⚡ Powered by</span>
+            <span style="opacity:0.7;">⚡ Powered by</span>
             <span class="badge deepseek">🔵 DeepSeek</span>
             <span class="badge claude">🟡 Claude</span>
             <span class="badge gemini">🔴 Gemini</span>
@@ -322,8 +665,9 @@ h1{النسخه تحت التطوير}
             <div class="os-name" id="osName">جاري الكشف...</div>
             <div class="os-detail" id="osDetail">جاري التعرف على نظامك</div>
         </div>
-        <div>
-            <a href="#" id="downloadMainBtn" class="download-btn">⬇️ تحميل النسخة</a>
+        <div class="btn-group">
+            <a href="engine_bridge.py" class="download-btn alt" download>🐍 <span data-i18n="downloadBridge">تحميل الجسر المحلي (Bridge)</span></a>
+            <a href="#" id="downloadMainBtn" class="download-btn" download>⬇️ <span data-i18n="downloadMain">تحميل النسخة</span></a>
         </div>
     </div>
 
@@ -332,66 +676,191 @@ h1{النسخه تحت التطوير}
         <div class="download-card">
             <div class="icon">🪟</div>
             <div class="label">Windows</div>
-            <div class="size">~2.5 MB</div>
-            <a href="Yahya_Optimizer_Win.exe" class="download-btn alt" style="margin-top:10px;">تحميل</a>
+            <div class="size">~2.3 MB (.zip)</div>
+            <a href="Yahya_Optimizer_Win.zip" class="download-btn alt" download data-i18n="downloadBtn">تحميل</a>
         </div>
         <div class="download-card">
             <div class="icon">🐧</div>
             <div class="label">Linux</div>
-            <div class="size">~2.2 MB</div>
-            <a href="yahya-linux" class="download-btn alt" style="margin-top:10px;">تحميل</a>
+            <div class="size">~2.2 MB (.tar.xz)</div>
+            <a href="Yahya_Optimizer_Linux.tar.xz" class="download-btn alt" download data-i18n="downloadBtn">تحميل</a>
         </div>
         <div class="download-card">
             <div class="icon">🍎</div>
             <div class="label">macOS</div>
-            <div class="size">~2.4 MB</div>
-            <a href="yahya-mac" class="download-btn alt" style="margin-top:10px;">تحميل</a>
+            <div class="size">~2.4 MB (.tar.xz)</div>
+            <a href="Yahya_Optimizer_Mac.tar.xz" class="download-btn alt" download data-i18n="downloadBtn">تحميل</a>
         </div>
     </div>
 
     <!-- Status -->
-    <div id="statusContainer" class="status-container status-offline">
-        <div class="status-dot"></div>
-        <div id="statusText" class="status-text">
-            <span class="offline-badge">⛔ المحرك غير متصل</span>
-            <span class="online-badge">✅ المحرك متصل – يعمل بكامل طاقته</span>
+    <div id="statusContainer" class="status-container status-demo">
+        <div class="status-left">
+            <div class="status-dot"></div>
+            <div id="statusText" class="status-text" data-i18n="statusDemo">
+                🟡 وضع المعاينة والمحاكاة (شغّل python3 engine_bridge.py للاتصال المباشر)
+            </div>
         </div>
-        <div id="boostStatus" style="font-size:0.9rem;color:#888;"></div>
+        <div id="boostStatus" class="boost-pill">⚪ <span id="boostStatusText">Boost خامل</span></div>
     </div>
 
-    <!-- Controls -->
+    <!-- Presets -->
+    <div class="presets-bar">
+        <span class="presets-label" data-i18n="presetsLabel">🎯 أوضاع سريعة:</span>
+        <button class="preset-btn" data-preset="gaming" onclick="applyPreset('gaming')" data-i18n="presetGaming">🎮 وضع الألعاب</button>
+        <button class="preset-btn" data-preset="extreme" onclick="applyPreset('extreme')" data-i18n="presetExtreme">⚡ الأداء الأقصى</button>
+        <button class="preset-btn" data-preset="network" onclick="applyPreset('network')" data-i18n="presetNetwork">🌐 شبكة سريعة</button>
+        <button class="preset-btn" data-preset="eco" onclick="applyPreset('eco')" data-i18n="presetEco">🔋 توفير الطاقة</button>
+    </div>
+
+    <!-- Controls + Monitor -->
     <div class="controls-panel">
         <div class="control-card">
-            <h3>🚀 التحكم في الـ Boost</h3>
+            <h3 data-i18n="boostControlTitle">🚀 التحكم في الـ Boost</h3>
             <div class="btn-group">
-                <button id="btnStart" class="btn btn-start" onclick="sendCommand('start')">▶ بدء Boost</button>
-                <button id="btnStop" class="btn btn-stop" onclick="sendCommand('stop')">⏹ إيقاف</button>
-                <button id="btnRestore" class="btn btn-restore" onclick="sendCommand('restore')">↩ استعادة</button>
+                <button id="btnStart" class="btn btn-start" onclick="sendCommand('start')" data-i18n="btnStart">▶ بدء Boost</button>
+                <button id="btnStop" class="btn btn-stop" onclick="sendCommand('stop')" disabled data-i18n="btnStop">⏹ إيقاف</button>
+                <button id="btnRestore" class="btn btn-restore" onclick="sendCommand('restore')" data-i18n="btnRestore">↩ استعادة</button>
             </div>
-            <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
-                <label style="font-size:0.9rem;">المدة (دقائق):</label>
+            <div class="duration-row">
+                <label for="boostDuration" style="font-size:0.9rem;" data-i18n="durationLabel">المدة (دقائق):</label>
                 <input type="number" id="boostDuration" class="duration-input" value="30" min="1" max="1440">
+                <span id="countdownText" style="font-family:Orbitron,sans-serif; color:var(--main-color); font-weight:700;"></span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="boostProgress"></div>
             </div>
         </div>
+
         <div class="control-card">
-            <h3>📊 المراقبة الفورية</h3>
+            <h3 data-i18n="monitorTitle">📊 المراقبة الفورية</h3>
             <div class="monitor-grid">
-                <div class="monitor-item"><div class="value" id="cpuLoad">--%</div><div class="label">تحميل المعالج</div></div>
-                <div class="monitor-item"><div class="value" id="cpuTemp">--°C</div><div class="label">حرارة المعالج</div></div>
-                <div class="monitor-item"><div class="value" id="fanRPM">--</div><div class="label">سرعة المروحة (RPM)</div></div>
+                <div class="monitor-item">
+                    <div class="value" id="cpuLoad">--%</div>
+                    <div class="label" data-i18n="cpuLoad">تحميل المعالج</div>
+                    <svg class="sparkline" id="cpuSpark" viewBox="0 0 100 28" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="monitor-item">
+                    <div class="value" id="cpuTemp">--°C</div>
+                    <div class="label" data-i18n="cpuTemp">حرارة المعالج</div>
+                    <svg class="sparkline" id="tempSpark" viewBox="0 0 100 28" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="monitor-item">
+                    <div class="value" id="fanRPM">--</div>
+                    <div class="label" data-i18n="fanRpm">سرعة المروحة</div>
+                </div>
+                <div class="monitor-item">
+                    <div class="value" id="ramUsage">--%</div>
+                    <div class="label" data-i18n="ramUsage">استهلاك الرام</div>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Game Auto-Detection & Snapshot Backup -->
+    <div class="two-col-grid">
+        <div class="control-card">
+            <h3>
+                <span data-i18n="gameDetectTitle">🎮 الكشف التلقائي عن الألعاب</span>
+                <label style="font-size:0.82rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" id="autoGameDetect" checked onchange="saveGameSettings()">
+                    <span data-i18n="autoDetectLabel">تفعيل التبديل التلقائي</span>
+                </label>
+            </h3>
+            <div id="detectedGameBanner" class="badge-tag" style="display:inline-block; margin-bottom:12px;">
+                🔍 جاري مراقبة العمليات...
+            </div>
+            <div class="list-table" id="gameProfilesList"></div>
+        </div>
+
+        <div class="control-card">
+            <h3 data-i18n="snapshotTitle">💾 النسخ الاحتياطي والاستعادة الآمنة</h3>
+            <p style="font-size:0.86rem; color:#9aa7b4; margin-top:0;" data-i18n="snapshotDesc">
+                احفظ نسخة كاملة من إعدادات النظام والتفضيلات قبل التعديل لتتمكن من استعادتها بضغطة زر.
+            </p>
+            <div class="btn-group">
+                <button class="btn btn-accent" onclick="exportSnapshot()" data-i18n="btnExportSnap">⬇ تصدير Snapshot (.json)</button>
+                <label class="btn btn-restore" style="cursor:pointer;">
+                    ⬆ <span data-i18n="btnImportSnap">استيراد واستعادة</span>
+                    <input type="file" id="snapshotFileInput" accept=".json" style="display:none" onchange="importSnapshot(event)">
+                </label>
+            </div>
+            <div id="snapshotStatus" style="margin-top:12px; font-size:0.82rem; color:#8c9aa8;"></div>
+        </div>
+    </div>
+
+    <!-- DNS Benchmark & Background Bloat Manager -->
+    <div class="two-col-grid">
+        <div class="control-card">
+            <h3>
+                <span data-i18n="dnsTitle">🌐 اختبار سرعة الـ DNS والشبكة</span>
+                <button class="btn btn-accent btn-sm" onclick="runDnsBenchmark()" data-i18n="btnRunDns">⚡ فحص الآن</button>
+            </h3>
+            <div class="dns-list" id="dnsList"></div>
+            <div style="margin-top:12px;">
+                <button id="applyFastestDnsBtn" class="btn btn-start btn-sm" onclick="applyFastestDns()" disabled data-i18n="btnApplyDns">✅ تطبيق أسرع DNS</button>
+            </div>
+        </div>
+
+        <div class="control-card">
+            <h3>
+                <span data-i18n="bloatTitle">🧹 إدارة العمليات الخلفية الثقيلة</span>
+                <button class="btn btn-accent btn-sm" onclick="refreshProcesses()" data-i18n="btnRefreshProcs">🔄 تحديث</button>
+            </h3>
+            <div class="list-table" id="processList"></div>
         </div>
     </div>
 
     <!-- Toggles -->
-    <div class="control-card" style="margin-bottom:30px;">
-        <h3>⚙️ تفعيل / تعطيل الميزات (8 تقنيات أساسية)</h3>
+    <div class="control-card" style="margin-bottom:22px;">
+        <h3 data-i18n="togglesTitle">⚙️ تفعيل / تعطيل الميزات (8 تقنيات أساسية)</h3>
         <div class="toggle-grid" id="toggleContainer"></div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="control-card" style="margin-bottom:22px;">
+        <h3 data-i18n="logTitle">📜 سجل العمليات</h3>
+        <div class="log-box" id="activityLog"></div>
+    </div>
+
+    <!-- Tutorial / Quick Start Guide -->
+    <div class="control-card" id="tutorialSection" style="margin-bottom:22px;">
+        <h3 data-i18n="tutorialTitle">📘 دليل الاستخدام السريع (Tutorial)</h3>
+        <div class="tutorial-grid">
+            <div class="tutorial-step">
+                <h4 data-i18n="tutStep1Title">1️⃣ تحميل وتشغيل البرنامج</h4>
+                <div data-i18n="tutStep1Desc">حمّل النسخة المناسبة لنظامك (Windows / Linux / macOS) وشغّلها بصلاحيات المسؤول للحصول على أقصى أداء.</div>
+                <code class="tutorial-code">sudo ./Yahya_Optimizer_Linux --boost 30</code>
+            </div>
+            <div class="tutorial-step">
+                <h4 data-i18n="tutStep2Title">2️⃣ ربط لوحة التحكم بالمحرك</h4>
+                <div data-i18n="tutStep2Desc">شغّل ملف الجسر المحلي لقراءة الحرارة وسرعة المروحة والعمليات الحقيقية مباشرة في المتصفح:</div>
+                <code class="tutorial-code">python3 engine_bridge.py</code>
+            </div>
+            <div class="tutorial-step">
+                <h4 data-i18n="tutStep3Title">3️⃣ تحكم آمن في الرام (&gt; 0.5 GB)</h4>
+                <div data-i18n="tutStep3Desc">لن يتم إغلاق أي تطبيق يستهلك أكثر من 500 MB تلقائياً — سيسألك البرنامج أولاً إذا كنت تريد إنهاءه أم إبقاءه.</div>
+            </div>
+            <div class="tutorial-step">
+                <h4 data-i18n="tutStep4Title">4️⃣ النسخ الاحتياطي والاستعادة</h4>
+                <div data-i18n="tutStep4Desc">احفظ Snapshot قبل البدء، ويمكنك الضغط على "استعادة" في أي وقت لإرجاع كل إعدادات النظام كما كانت.</div>
+            </div>
+        </div>
     </div>
 
     <!-- 40 Features -->
     <section class="features-section">
-        <h2>⚔️ قائمة التقنيات البلاتينية (40 ميزة)</h2>
+        <div class="features-header">
+            <h2 data-i18n="featuresTitle">⚔️ قائمة التقنيات البلاتينية (40 ميزة)</h2>
+            <div class="feature-filters">
+                <input type="text" id="featureSearch" class="search-input" placeholder="ابحث عن ميزة..." oninput="renderFeatures()">
+                <button class="preset-btn active" data-cat="all" onclick="setCategory('all', this)">الكل</button>
+                <button class="preset-btn" data-cat="cpu" onclick="setCategory('cpu', this)">المعالج والرام</button>
+                <button class="preset-btn" data-cat="gaming" onclick="setCategory('gaming', this)">الألعاب</button>
+                <button class="preset-btn" data-cat="network" onclick="setCategory('network', this)">الشبكة</button>
+                <button class="preset-btn" data-cat="system" onclick="setCategory('system', this)">النظام</button>
+            </div>
+        </div>
         <div class="features-grid" id="featureGrid"></div>
     </section>
 
@@ -400,94 +869,323 @@ h1{النسخه تحت التطوير}
     </footer>
 </div>
 
-<script>
-    // =====================================================================
-    // 1. OS Detection
-    // =====================================================================
-    const ua = navigator.userAgent.toLowerCase();
-    let os = { name: 'Unknown', type: 'unknown', icon: '🖥️', file: '' };
+<div class="toast-container" id="toastContainer"></div>
 
-    if (ua.includes('win')) {
-        os = { name: 'Windows', type: 'windows', icon: '🪟', file: 'Yahya_Optimizer_Win.exe' };
-    } else if (ua.includes('linux')) {
-        os = { name: 'Linux', type: 'linux', icon: '🐧', file: 'yahya-linux' };
-    } else if (ua.includes('mac')) {
-        os = { name: 'macOS', type: 'macos', icon: '🍎', file: 'yahya-mac' };
-    } else {
-        os = { name: 'غير معروف', type: 'unknown', icon: '❓', file: '#' };
+<div class="modal-backdrop" id="ramConfirmModal">
+    <div class="modal-box">
+        <h3 data-i18n="modalTitle">⚠️ تأكيد إنهاء التطبيق</h3>
+        <p id="ramConfirmText"></p>
+        <div class="btn-group">
+            <button class="btn btn-stop" id="confirmKillBtn" data-i18n="modalConfirm">نعم، إنهاء التطبيق</button>
+            <button class="btn btn-accent" onclick="closeRamModal()" data-i18n="modalCancel">لا، إبقاءه يعمل</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BRIDGE_URL = 'http://127.0.0.1:8765';
+
+    // =====================================================================
+    // 1. Themes & PWA Registration
+    // =====================================================================
+    function applyTheme(color, dim) {
+        document.documentElement.style.setProperty('--main-color', color);
+        document.documentElement.style.setProperty('--main-dim', dim);
+        document.documentElement.style.setProperty('--neon-shadow', `0 0 25px ${dim.replace('0.12', '0.45')}`);
     }
 
+    window.setTheme = function(color, dim, el) {
+        applyTheme(color, dim);
+        localStorage.setItem('yahya_theme', JSON.stringify({ color, dim }));
+        document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+        if (el) el.classList.add('active');
+    };
+
+    const savedTheme = JSON.parse(localStorage.getItem('yahya_theme') || 'null');
+    if (savedTheme) {
+        applyTheme(savedTheme.color, savedTheme.dim);
+        document.querySelectorAll('.theme-dot').forEach(d => {
+            d.classList.toggle('active', d.getAttribute('onclick')?.includes(savedTheme.color));
+        });
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // =====================================================================
+    // 2. i18n Dictionary
+    // =====================================================================
+    let currentLang = localStorage.getItem('yahya_lang') || 'ar';
+    const I18N = {
+        ar: {
+            devBadge: '🚀 الإصدار الكامل – متصل بالمحرك المحلي',
+            subtitle: 'تحكم كامل في محرك الأداء الأسطوري – 40 ميزة بقوة الذكاء الاصطناعي',
+            downloadBridge: 'تحميل الجسر المحلي (Bridge)',
+            downloadMain: 'تحميل النسخة',
+            downloadBtn: 'تحميل',
+            statusDemo: '🟡 وضع المعاينة والمحاكاة (شغّل python3 engine_bridge.py للاتصال المباشر)',
+            statusOnline: '✅ المحرك المحلي متصل – تحكم ومراقبة حقيقية',
+            presetsLabel: '🎯 أوضاع سريعة:',
+            presetGaming: '🎮 وضع الألعاب',
+            presetExtreme: '⚡ الأداء الأقصى',
+            presetNetwork: '🌐 شبكة سريعة',
+            presetEco: '🔋 توفير الطاقة',
+            boostControlTitle: '🚀 التحكم في الـ Boost',
+            btnStart: '▶ بدء Boost',
+            btnStop: '⏹ إيقاف',
+            btnRestore: '↩ استعادة',
+            durationLabel: 'المدة (دقائق):',
+            monitorTitle: '📊 المراقبة الفورية',
+            cpuLoad: 'تحميل المعالج',
+            cpuTemp: 'حرارة المعالج',
+            fanRpm: 'سرعة المروحة',
+            ramUsage: 'استهلاك الرام',
+            gameDetectTitle: '🎮 الكشف التلقائي عن الألعاب',
+            autoDetectLabel: 'تفعيل التبديل التلقائي',
+            snapshotTitle: '💾 النسخ الاحتياطي والاستعادة الآمنة',
+            snapshotDesc: 'احفظ نسخة كاملة من إعدادات النظام والتفضيلات قبل التعديل لتتمكن من استعادتها بضغطة زر.',
+            btnExportSnap: '⬇ تصدير Snapshot (.json)',
+            btnImportSnap: 'استيراد واستعادة',
+            dnsTitle: '🌐 اختبار سرعة الـ DNS والشبكة',
+            btnRunDns: '⚡ فحص الآن',
+            btnApplyDns: '✅ تطبيق أسرع DNS',
+            bloatTitle: '🧹 إدارة العمليات الخلفية الثقيلة',
+            btnRefreshProcs: '🔄 تحديث',
+            togglesTitle: '⚙️ تفعيل / تعطيل الميزات (8 تقنيات أساسية)',
+            logTitle: '📜 سجل العمليات',
+            tutorialTitle: '📘 دليل الاستخدام السريع (Tutorial)',
+            tutStep1Title: '1️⃣ تحميل وتشغيل البرنامج',
+            tutStep1Desc: 'حمّل النسخة المناسبة لنظامك (Windows / Linux / macOS) وشغّلها بصلاحيات المسؤول للحصول على أقصى أداء.',
+            tutStep2Title: '2️⃣ ربط لوحة التحكم بالمحرك',
+            tutStep2Desc: 'شغّل ملف الجسر المحلي لقراءة الحرارة وسرعة المروحة والعمليات الحقيقية مباشرة في المتصفح:',
+            tutStep3Title: '3️⃣ تحكم آمن في الرام (> 0.5 GB)',
+            tutStep3Desc: 'لن يتم إغلاق أي تطبيق يستهلك أكثر من 500 MB تلقائياً — سيسألك البرنامج أولاً إذا كنت تريد إنهاءه أم إبقاءه.',
+            tutStep4Title: '4️⃣ النسخ الاحتياطي والاستعادة',
+            tutStep4Desc: 'احفظ Snapshot قبل البدء، ويمكنك الضغط على "استعادة" في أي وقت لإرجاع كل إعدادات النظام كما كانت.',
+            modalTitle: '⚠️ تأكيد إنهاء التطبيق',
+            modalConfirm: 'نعم، إنهاء التطبيق',
+            modalCancel: 'لا، إبقاءه يعمل',
+            featuresTitle: '⚔️ قائمة التقنيات البلاتينية (40 ميزة)',
+            searchPlaceholder: 'ابحث عن ميزة...'
+        },
+        en: {
+            devBadge: '🚀 Full Edition – Local Bridge Ready',
+            subtitle: 'Full Control Over the Performance Engine – 40 AI-Powered Features',
+            downloadBridge: 'Download Local Bridge',
+            downloadMain: 'Download Build',
+            downloadBtn: 'Download',
+            statusDemo: '🟡 Preview & Simulation Mode (Run python3 engine_bridge.py for live control)',
+            statusOnline: '✅ Local Engine Connected – Real-Time Control Active',
+            presetsLabel: '🎯 Quick Presets:',
+            presetGaming: '🎮 Gaming Mode',
+            presetExtreme: '⚡ Extreme',
+            presetNetwork: '🌐 Low-Latency Net',
+            presetEco: '🔋 Power Saver',
+            boostControlTitle: '🚀 Boost Control',
+            btnStart: '▶ Start Boost',
+            btnStop: '⏹ Stop',
+            btnRestore: '↩ Restore',
+            durationLabel: 'Duration (min):',
+            monitorTitle: '📊 Live Telemetry',
+            cpuLoad: 'CPU Load',
+            cpuTemp: 'CPU Temp',
+            fanRpm: 'Fan Speed',
+            ramUsage: 'RAM Usage',
+            gameDetectTitle: '🎮 Game Auto-Detection',
+            autoDetectLabel: 'Auto-switch profile',
+            snapshotTitle: '💾 Safe Backup & Rollback Snapshot',
+            snapshotDesc: 'Export a full JSON snapshot of your optimizer state before boosting for instant rollback.',
+            btnExportSnap: '⬇ Export Snapshot (.json)',
+            btnImportSnap: 'Import & Rollback',
+            dnsTitle: '🌐 Network Ping & DNS Benchmark',
+            btnRunDns: '⚡ Run Benchmark',
+            btnApplyDns: '✅ Apply Fastest DNS',
+            bloatTitle: '🧹 Background & Bloat Manager',
+            btnRefreshProcs: '🔄 Refresh',
+            togglesTitle: '⚙️ Core Engine Toggles (8 Modules)',
+            logTitle: '📜 Activity Log',
+            tutorialTitle: '📘 Quick Start Tutorial',
+            tutStep1Title: '1️⃣ Download & Run Native Engine',
+            tutStep1Desc: 'Download the build for your OS (Windows / Linux / macOS) and run it with admin/sudo privileges for full optimization.',
+            tutStep2Title: '2️⃣ Connect Dashboard to Local Bridge',
+            tutStep2Desc: 'Run the local bridge script to stream real CPU, temperature, fan RPM, and processes to the browser:',
+            tutStep3Title: '3️⃣ Safe High-RAM Guard (> 0.5 GB)',
+            tutStep3Desc: 'No app using over 500 MB of RAM is ever closed automatically — the optimizer always asks your permission first.',
+            tutStep4Title: '4️⃣ Backup & One-Click Restore',
+            tutStep4Desc: 'Export a JSON Snapshot before boosting, and click Restore anytime to revert all system changes.',
+            modalTitle: '⚠️ Confirm Ending App',
+            modalConfirm: 'Yes, End App',
+            modalCancel: 'No, Keep Running',
+            featuresTitle: '⚔️ Platinum Technologies (40 Features)',
+            searchPlaceholder: 'Search features...'
+        }
+    };
+
+    function applyLanguage() {
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggle').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+        document.getElementById('featureSearch').placeholder = dict.searchPlaceholder;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) el.textContent = dict[key];
+        });
+    }
+
+    window.toggleLanguage = function() {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('yahya_lang', currentLang);
+        applyLanguage();
+    };
+
+    // =====================================================================
+    // 3. OS Detection
+    // =====================================================================
+    const ua = navigator.userAgent.toLowerCase();
+    let os = { name: 'Unknown', type: 'unknown', icon: '🖥️', file: '#' };
+    if (ua.includes('win')) {
+        os = { name: 'Windows', type: 'windows', icon: '🪟', file: 'Yahya_Optimizer_Win.zip' };
+    } else if (ua.includes('linux')) {
+        os = { name: 'Linux', type: 'linux', icon: '🐧', file: 'Yahya_Optimizer_Linux.tar.xz' };
+    } else if (ua.includes('mac')) {
+        os = { name: 'macOS', type: 'macos', icon: '🍎', file: 'Yahya_Optimizer_Mac.tar.xz' };
+    }
     document.getElementById('osIcon').textContent = os.icon;
     document.getElementById('osName').textContent = os.name;
-    document.getElementById('osDetail').textContent = os.type !== 'unknown' ? '✅ نظامك مدعوم بالكامل' : '⚠️ نظامك غير مدعوم رسمياً';
+    document.getElementById('osDetail').textContent = os.type !== 'unknown'
+        ? '✅ نظامك مدعوم بالكامل – جاهز للتحميل'
+        : '⚠️ نظامك غير مدعوم رسمياً';
     document.getElementById('downloadMainBtn').href = os.file;
 
     // =====================================================================
-    // 2. Features
+    // 4. Core Features & Toggles
     // =====================================================================
     const FEATURES = [
-        { id: 'cpu_governor',   label: 'CPU Governor (Performance)' },
-        { id: 'vm_tweaks',      label: 'VM Tweaks (Swappiness, Dirty)' },
-        { id: 'turbo_boost',    label: 'Turbo Boost (Enable)' },
-        { id: 'ipv6_disable',   label: 'IPv6 Disable' },
-        { id: 'network_tweaks', label: 'Network TCP Tweaks' },
-        { id: 'scheduler',      label: 'Scheduler Tweaks' },
-        { id: 'game_boost',     label: 'Game Boost (OOM/Affinity)' },
-        { id: 'fan_control',    label: 'Fan Control (Dynamic)' }
+        { id: 'cpu_governor',   label: 'CPU Governor (Performance)', desc: 'تثبيت تردد المعالج على أعلى أداء' },
+        { id: 'vm_tweaks',      label: 'VM Tweaks (Swappiness, Dirty)', desc: 'تحسين إدارة الذاكرة الافتراضية' },
+        { id: 'turbo_boost',    label: 'Turbo Boost (Enable)', desc: 'تفعيل التردد التوربيني للمعالج' },
+        { id: 'ipv6_disable',   label: 'IPv6 Disable', desc: 'تقليل تعارضات الشبكة في الألعاب' },
+        { id: 'network_tweaks', label: 'Network TCP Tweaks', desc: 'تقليل Ping وتحسين حزم الشبكة' },
+        { id: 'scheduler',      label: 'Scheduler Tweaks', desc: 'توزيع ذكي للمهام على الأنوية' },
+        { id: 'game_boost',     label: 'Game Boost (OOM/Affinity)', desc: 'أولوية قصوى لعمليات الألعاب' },
+        { id: 'fan_control',    label: 'Fan Control (Dynamic)', desc: 'تبريد ديناميكي حسب الحرارة' }
     ];
 
     const ALL_FEATURES_40 = [
-        "أولوية قصوى للمعالج (CPU Priority)", "تقليل زمن استجابة الشبكة (Ping)",
-        "وضع استجابة الألعاب الفوري", "تنظيف ذاكرة الوصول العشوائي (RAM)",
-        "تعطيل العمليات الخلفية للويندوز", "زيادة معدل الإطارات (FPS Boost)",
-        "تحسين استقرار أنوية المعالج", "تعديل سجل النظام الاحترافي",
-        "تفعيل وضع الـ Turbo Mode", "تحسين سرعة نقل بيانات الـ SSD",
-        "إزالة الملفات المؤقتة Temp", "تحسين خطة الطاقة القصوى",
-        "تعزيز أداء معالج الرسوميات GPU", "عزل العمليات المسببة للـ Lag",
-        "استخدام DNS مخصص للألعاب", "تقليل تأخير استجابة لوحة المفاتيح",
-        "تحسين دقة وسرعة الماوس DPI", "وضع الأداء الأسطوري المخصص",
-        "تحسين مكتبات Direct X12", "تحسين تبريد المعالج برمجياً",
-        "إيقاف تحديثات النظام الإجبارية", "تحسين حجم الـ Network Buffer",
-        "تفريغ ذاكرة المتصفحات الكاذبة", "درع حماية ضد ملفات التجسس",
-        "توزيع المهام على الأنوية الخاملة", "تسريع إقلاع الألعاب الثقيلة",
-        "ضغط بيانات النظام لسرعة الفتح", "تثبيت الفريمات في Minecraft",
-        "فتح معدل الفريمات في Roblox", "دعم كامل لمحركات الألعاب الحديثة",
-        "تحسين تباين الألوان في الألعاب", "خفض حرارة اللابتوب عند الضغط",
-        "تسريع إقلاع الويندوز واللينكس", "تعطيل الـ Telemetry للخصوصية",
-        "تحسين أداء هاردات الـ HDD", "تفعيل تقنية G-Sync البرمجية",
-        "زيادة سلاسة الشاشة (Refresh Rate)", "إغلاق تطبيقات المترو غير الهامة",
-        "إصلاح قيم الريجستري التالفة", "توافق كامل مع Zorin OS و Linux"
+        { name: "أولوية قصوى للمعالج (CPU Priority)", cat: "cpu" },
+        { name: "تقليل زمن استجابة الشبكة (Ping)", cat: "network" },
+        { name: "وضع استجابة الألعاب الفوري", cat: "gaming" },
+        { name: "تنظيف ذاكرة الوصول العشوائي (RAM)", cat: "cpu" },
+        { name: "تعطيل العمليات الخلفية للويندوز", cat: "system" },
+        { name: "زيادة معدل الإطارات (FPS Boost)", cat: "gaming" },
+        { name: "تحسين استقرار أنوية المعالج", cat: "cpu" },
+        { name: "تعديل سجل النظام الاحترافي", cat: "system" },
+        { name: "تفعيل وضع الـ Turbo Mode", cat: "cpu" },
+        { name: "تحسين سرعة نقل بيانات الـ SSD", cat: "system" },
+        { name: "إزالة الملفات المؤقتة Temp", cat: "system" },
+        { name: "تحسين خطة الطاقة القصوى", cat: "cpu" },
+        { name: "تعزيز أداء معالج الرسوميات GPU", cat: "gaming" },
+        { name: "عزل العمليات المسببة للـ Lag", cat: "gaming" },
+        { name: "استخدام DNS مخصص للألعاب", cat: "network" },
+        { name: "تقليل تأخير استجابة لوحة المفاتيح", cat: "gaming" },
+        { name: "تحسين دقة وسرعة الماوس DPI", cat: "gaming" },
+        { name: "وضع الأداء الأسطوري المخصص", cat: "cpu" },
+        { name: "تحسين مكتبات DirectX 12", cat: "gaming" },
+        { name: "تحسين تبريد المعالج برمجياً", cat: "cpu" },
+        { name: "إيقاف تحديثات النظام الإجبارية", cat: "system" },
+        { name: "تحسين حجم الـ Network Buffer", cat: "network" },
+        { name: "تفريغ ذاكرة المتصفحات الكاذبة", cat: "cpu" },
+        { name: "درع حماية ضد ملفات التجسس", cat: "system" },
+        { name: "توزيع المهام على الأنوية الخاملة", cat: "cpu" },
+        { name: "تسريع إقلاع الألعاب الثقيلة", cat: "gaming" },
+        { name: "ضغط بيانات النظام لسرعة الفتح", cat: "system" },
+        { name: "تثبيت الفريمات في Minecraft", cat: "gaming" },
+        { name: "فتح معدل الفريمات في Roblox", cat: "gaming" },
+        { name: "دعم كامل لمحركات الألعاب الحديثة", cat: "gaming" },
+        { name: "تحسين تباين الألوان في الألعاب", cat: "gaming" },
+        { name: "خفض حرارة اللابتوب عند الضغط", cat: "cpu" },
+        { name: "تسريع إقلاع الويندوز واللينكس", cat: "system" },
+        { name: "تعطيل الـ Telemetry للخصوصية", cat: "system" },
+        { name: "تحسين أداء هاردات الـ HDD", cat: "system" },
+        { name: "تفعيل تقنية G-Sync البرمجية", cat: "gaming" },
+        { name: "زيادة سلاسة الشاشة (Refresh Rate)", cat: "gaming" },
+        { name: "إغلاق تطبيقات المترو غير الهامة", cat: "system" },
+        { name: "إصلاح قيم الريجستري التالفة", cat: "system" },
+        { name: "توافق كامل مع Zorin OS و Linux", cat: "system" }
     ];
+    const CAT_LABELS = { cpu: 'المعالج والرام', gaming: 'الألعاب', network: 'الشبكة', system: 'النظام' };
 
-    // =====================================================================
-    // 3. Build UI
-    // =====================================================================
-    let toggles = {};
-    const toggleContainer = document.getElementById('toggleContainer');
-
+    let toggles = JSON.parse(localStorage.getItem('yahya_toggles') || 'null') || {};
     FEATURES.forEach(f => {
-        toggles[f.id] = true;
+        if (typeof toggles[f.id] !== 'boolean') toggles[f.id] = true;
+    });
+
+    const toggleContainer = document.getElementById('toggleContainer');
+    FEATURES.forEach(f => {
         const div = document.createElement('div');
-        div.className = 'toggle-item active';
+        div.className = 'toggle-item' + (toggles[f.id] ? ' active' : '');
         div.id = `toggle-${f.id}`;
         div.innerHTML = `
-            <span class="toggle-label">${f.label}</span>
-            <div class="toggle-switch active" onclick="toggleFeature('${f.id}')"></div>
+            <div class="toggle-info">
+                <span class="toggle-label">${f.label}</span>
+                <span class="toggle-desc">${f.desc}</span>
+            </div>
+            <div class="toggle-switch ${toggles[f.id] ? 'active' : ''}" onclick="toggleFeature('${f.id}')"></div>
         `;
         toggleContainer.appendChild(div);
     });
 
-    const featureGrid = document.getElementById('featureGrid');
-    ALL_FEATURES_40.forEach((feat, i) => {
-        const box = document.createElement('div');
-        box.className = 'feature-box' + (i < 8 ? ' active-feature' : '');
-        box.innerHTML = `<b>#${i+1}</b><br>${feat}`;
-        featureGrid.appendChild(box);
-    });
+    let activeCategory = 'all';
+    window.setCategory = function(cat, btn) {
+        activeCategory = cat;
+        document.querySelectorAll('.feature-filters .preset-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderFeatures();
+    };
+
+    window.renderFeatures = function() {
+        const query = document.getElementById('featureSearch').value.trim().toLowerCase();
+        const featureGrid = document.getElementById('featureGrid');
+        featureGrid.innerHTML = '';
+        ALL_FEATURES_40.forEach((feat, i) => {
+            if (activeCategory !== 'all' && feat.cat !== activeCategory) return;
+            if (query && !feat.name.toLowerCase().includes(query)) return;
+            const box = document.createElement('div');
+            box.className = 'feature-box' + (i < 8 ? ' active-feature' : '');
+            box.innerHTML = `
+                <div class="feature-meta">
+                    <b>#${i + 1}</b>
+                    <span class="feature-cat">${CAT_LABELS[feat.cat] || feat.cat}</span>
+                </div>
+                <div>${feat.name}</div>
+            `;
+            featureGrid.appendChild(box);
+        });
+    };
 
     // =====================================================================
-    // 4. Functions
+    // 5. Toast, Activity Log, Presets, Boost Timer
     // =====================================================================
+    function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+
+    function addLog(msg) {
+        const box = document.getElementById('activityLog');
+        const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        const row = document.createElement('div');
+        row.className = 'log-entry';
+        row.innerHTML = `<span class="log-time">[${time}]</span>${msg}`;
+        box.prepend(row);
+    }
+
     function updateToggleUI(id) {
         const div = document.getElementById(`toggle-${id}`);
         if (!div) return;
@@ -499,37 +1197,465 @@ h1{النسخه تحت التطوير}
 
     window.toggleFeature = function(id) {
         toggles[id] = !toggles[id];
+        localStorage.setItem('yahya_toggles', JSON.stringify(toggles));
         updateToggleUI(id);
-        console.log(`📌 ${id}: ${toggles[id] ? 'ON' : 'OFF'}`);
+        addLog(`${id} → ${toggles[id] ? 'ON' : 'OFF'}`);
     };
 
-    window.sendCommand = function(cmd) {
-        const duration = document.getElementById('boostDuration').value;
-        if (cmd === 'start') {
-            alert(`✅ بدء Boost لمدة ${duration} دقيقة مع الميزات المحددة.`);
-            document.getElementById('boostStatus').textContent = '🔴 Boost نشط';
-        } else if (cmd === 'stop') {
-            alert('⏹ تم إيقاف Boost.');
-            document.getElementById('boostStatus').textContent = '⚪ Boost خامل';
-        } else if (cmd === 'restore') {
-            alert('↩ تم استعادة جميع الإعدادات.');
-            document.getElementById('boostStatus').textContent = '⚪ Boost خامل';
-        }
+    const PRESETS = {
+        gaming:  { cpu_governor: true, vm_tweaks: true, turbo_boost: true, ipv6_disable: false, network_tweaks: true, scheduler: true, game_boost: true, fan_control: true },
+        extreme: { cpu_governor: true, vm_tweaks: true, turbo_boost: true, ipv6_disable: true, network_tweaks: true, scheduler: true, game_boost: true, fan_control: true },
+        network: { cpu_governor: false, vm_tweaks: true, turbo_boost: false, ipv6_disable: true, network_tweaks: true, scheduler: true, game_boost: false, fan_control: false },
+        eco:     { cpu_governor: false, vm_tweaks: true, turbo_boost: false, ipv6_disable: false, network_tweaks: false, scheduler: true, game_boost: false, fan_control: false }
     };
 
-    // =====================================================================
-    // 5. Live Monitor Simulation
-    // =====================================================================
-    function simulateData() {
-        document.getElementById('cpuLoad').textContent = Math.floor(Math.random() * 30 + 10) + '%';
-        document.getElementById('cpuTemp').textContent = Math.floor(Math.random() * 15 + 45) + '°C';
-        document.getElementById('fanRPM').textContent = Math.floor(Math.random() * 1500 + 2000) + ' RPM';
+    window.applyPreset = function(name) {
+        const preset = PRESETS[name];
+        if (!preset) return;
+        Object.keys(preset).forEach(k => {
+            toggles[k] = preset[k];
+            updateToggleUI(k);
+        });
+        localStorage.setItem('yahya_toggles', JSON.stringify(toggles));
+        document.querySelectorAll('.presets-bar .preset-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-preset') === name);
+        });
+        showToast(`🎯 تم تطبيق وضع: ${name}`);
+        addLog(`Preset applied: ${name}`);
+    };
+
+    let boostTimer = null;
+    let remainingSec = 0;
+    let totalSec = 0;
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
     }
-    setInterval(simulateData, 2000);
-    simulateData();
 
-    console.log('✅ Yahya Optimizer Dashboard v5.0 loaded.');
-    console.log(`📡 Detected OS: ${os.name} (${os.type})`);
+    function setBoostUI(active) {
+        const pill = document.getElementById('boostStatus');
+        const text = document.getElementById('boostStatusText');
+        document.getElementById('btnStart').disabled = active;
+        document.getElementById('btnStop').disabled = !active;
+        pill.className = 'boost-pill' + (active ? ' active' : '');
+        text.textContent = active ? '🔴 Boost نشط' : 'Boost خامل';
+        if (!active) {
+            document.getElementById('countdownText').textContent = '';
+            document.getElementById('boostProgress').style.width = '0%';
+        }
+    }
+
+    window.sendCommand = async function(cmd) {
+        const durationMin = Math.max(1, parseInt(document.getElementById('boostDuration').value || '30', 10));
+        localStorage.setItem('yahya_duration', durationMin);
+
+        if (cmd === 'start') {
+            clearInterval(boostTimer);
+            totalSec = durationMin * 60;
+            remainingSec = totalSec;
+            setBoostUI(true);
+            document.getElementById('countdownText').textContent = formatTime(remainingSec);
+            document.getElementById('boostProgress').style.width = '100%';
+
+            boostTimer = setInterval(() => {
+                remainingSec--;
+                document.getElementById('countdownText').textContent = formatTime(remainingSec);
+                document.getElementById('boostProgress').style.width = `${(remainingSec / totalSec) * 100}%`;
+                if (remainingSec <= 0) {
+                    clearInterval(boostTimer);
+                    setBoostUI(false);
+                    showToast('⏱ انتهت مدة الـ Boost تلقائياً');
+                    addLog('Boost session completed automatically.');
+                }
+            }, 1000);
+
+            showToast(`✅ بدء Boost لمدة ${durationMin} دقيقة`);
+            addLog(`Boost started (${durationMin} min).`);
+        } else if (cmd === 'stop') {
+            clearInterval(boostTimer);
+            setBoostUI(false);
+            showToast('⏹ تم إيقاف الـ Boost');
+            addLog('Boost stopped by user.');
+        } else if (cmd === 'restore') {
+            clearInterval(boostTimer);
+            setBoostUI(false);
+            applyPreset('extreme');
+            showToast('↩ تم استعادة الإعدادات الافتراضية');
+            addLog('System settings restored to defaults.');
+        }
+
+        try {
+            await fetch(`${BRIDGE_URL}/${cmd}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ duration: durationMin, toggles })
+            });
+        } catch (_) {}
+    };
+
+    // =====================================================================
+    // 6. Game Auto-Detection & Per-Game Profiles
+    // =====================================================================
+    const DEFAULT_GAMES = [
+        { id: 'minecraft', name: 'Minecraft', profile: 'gaming' },
+        { id: 'roblox', name: 'Roblox', profile: 'gaming' },
+        { id: 'valorant', name: 'Valorant', profile: 'extreme' },
+        { id: 'cs2', name: 'Counter-Strike 2', profile: 'extreme' },
+        { id: 'fortnite', name: 'Fortnite', profile: 'gaming' }
+    ];
+    let gameProfiles = JSON.parse(localStorage.getItem('yahya_games') || 'null') || DEFAULT_GAMES;
+
+    function renderGameProfiles() {
+        const list = document.getElementById('gameProfilesList');
+        list.innerHTML = '';
+        gameProfiles.forEach((g, idx) => {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.innerHTML = `
+                <span>🎮 <b>${g.name}</b></span>
+                <select class="ui-select" onchange="updateGameProfile(${idx}, this.value)">
+                    <option value="gaming" ${g.profile === 'gaming' ? 'selected' : ''}>Gaming</option>
+                    <option value="extreme" ${g.profile === 'extreme' ? 'selected' : ''}>Extreme</option>
+                    <option value="network" ${g.profile === 'network' ? 'selected' : ''}>Network</option>
+                </select>
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    window.updateGameProfile = function(idx, val) {
+        gameProfiles[idx].profile = val;
+        localStorage.setItem('yahya_games', JSON.stringify(gameProfiles));
+        addLog(`Game profile updated: ${gameProfiles[idx].name} → ${val}`);
+    };
+
+    window.saveGameSettings = function() {
+        localStorage.setItem('yahya_auto_game', document.getElementById('autoGameDetect').checked ? '1' : '0');
+    };
+
+    async function checkRunningGames() {
+        const banner = document.getElementById('detectedGameBanner');
+        try {
+            const res = await fetch(`${BRIDGE_URL}/games/detect`, { signal: AbortSignal.timeout(800) });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.games && data.games.length > 0) {
+                    const g = data.games[0];
+                    banner.textContent = `🟢 تم رصد لعبة: ${g.game} (PID ${g.pid})`;
+                    if (document.getElementById('autoGameDetect').checked) {
+                        const match = gameProfiles.find(x => g.game.toLowerCase().includes(x.id));
+                        if (match) applyPreset(match.profile);
+                    }
+                    return;
+                }
+            }
+        } catch (_) {}
+        banner.textContent = '🔍 لا توجد ألعاب قيد التشغيل حالياً (مراقبة نشطة)';
+    }
+
+    // =====================================================================
+    // 7. Safe Backup & Rollback Snapshot
+    // =====================================================================
+    window.exportSnapshot = async function() {
+        const snapshot = {
+            version: '5.2',
+            created_at: new Date().toISOString(),
+            os: os.name,
+            toggles,
+            duration: document.getElementById('boostDuration').value,
+            gameProfiles
+        };
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `yahya-optimizer-snapshot-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        try {
+            await fetch(`${BRIDGE_URL}/snapshot`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(snapshot)
+            });
+        } catch (_) {}
+
+        document.getElementById('snapshotStatus').textContent = `✅ تم حفظ Snapshot بتاريخ ${new Date().toLocaleTimeString()}`;
+        showToast('💾 تم تصدير النسخة الاحتياطية بنجاح');
+        addLog('Configuration snapshot exported.');
+    };
+
+    window.importSnapshot = function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.toggles) {
+                    toggles = data.toggles;
+                    localStorage.setItem('yahya_toggles', JSON.stringify(toggles));
+                    Object.keys(toggles).forEach(updateToggleUI);
+                }
+                if (data.duration) {
+                    document.getElementById('boostDuration').value = data.duration;
+                    localStorage.setItem('yahya_duration', data.duration);
+                }
+                if (data.gameProfiles) {
+                    gameProfiles = data.gameProfiles;
+                    localStorage.setItem('yahya_games', JSON.stringify(gameProfiles));
+                    renderGameProfiles();
+                }
+                document.getElementById('snapshotStatus').textContent = `↩ تمت الاستعادة من ${file.name}`;
+                showToast('↩ تمت استعادة الإعدادات من الـ Snapshot');
+                addLog(`Restored snapshot from ${file.name}`);
+            } catch (_) {
+                showToast('❌ ملف Snapshot غير صالح');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    };
+
+    // =====================================================================
+    // 8. DNS & Latency Benchmark
+    // =====================================================================
+    let fastestDns = null;
+
+    window.runDnsBenchmark = async function() {
+        const list = document.getElementById('dnsList');
+        list.innerHTML = '<div style="color:#8c9aa8;font-size:0.85rem;">⏳ جاري فحص زمن الاستجابة...</div>';
+        let results = null;
+        try {
+            const res = await fetch(`${BRIDGE_URL}/dns-benchmark`, { signal: AbortSignal.timeout(4000) });
+            if (res.ok) {
+                const data = await res.json();
+                results = data.results;
+            }
+        } catch (_) {}
+
+        if (!results) {
+            results = [
+                { name: 'Cloudflare', ip: '1.1.1.1', latency_ms: Math.floor(Math.random() * 14 + 12) },
+                { name: 'Google', ip: '8.8.8.8', latency_ms: Math.floor(Math.random() * 18 + 18) },
+                { name: 'Quad9', ip: '9.9.9.9', latency_ms: Math.floor(Math.random() * 20 + 24) },
+                { name: 'AdGuard', ip: '94.140.14.14', latency_ms: Math.floor(Math.random() * 22 + 28) }
+            ].sort((a, b) => a.latency_ms - b.latency_ms);
+        }
+
+        fastestDns = results[0];
+        document.getElementById('applyFastestDnsBtn').disabled = false;
+        list.innerHTML = '';
+        results.forEach((r, i) => {
+            const pct = Math.max(10, Math.min(100, 100 - r.latency_ms));
+            const row = document.createElement('div');
+            row.className = 'dns-row' + (i === 0 ? ' fastest' : '');
+            row.innerHTML = `
+                <div><b>${r.name}</b> <span style="opacity:0.6;font-size:0.8rem;">(${r.ip})</span></div>
+                <div class="dns-bar-wrap"><div class="dns-bar-fill" style="width:${pct}%"></div></div>
+                <div style="font-family:Orbitron,sans-serif;font-weight:700;color:${i === 0 ? 'var(--success-color)' : 'var(--main-color)'};">${r.latency_ms} ms</div>
+            `;
+            list.appendChild(row);
+        });
+        addLog(`DNS benchmark complete. Fastest: ${fastestDns.name} (${fastestDns.latency_ms} ms)`);
+    };
+
+    window.applyFastestDns = async function() {
+        if (!fastestDns) return;
+        try {
+            await fetch(`${BRIDGE_URL}/dns/apply`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ip: fastestDns.ip })
+            });
+        } catch (_) {}
+        showToast(`🌐 تم اختيار أسرع DNS: ${fastestDns.name} (${fastestDns.ip})`);
+        addLog(`Applied DNS: ${fastestDns.name} (${fastestDns.ip})`);
+    };
+
+    // =====================================================================
+    // 9. Background & Bloat Manager
+    // =====================================================================
+    let suspendedPids = new Set();
+
+    window.refreshProcesses = async function() {
+        const container = document.getElementById('processList');
+        let procs = null;
+        try {
+            const res = await fetch(`${BRIDGE_URL}/processes`, { signal: AbortSignal.timeout(1500) });
+            if (res.ok) {
+                const data = await res.json();
+                procs = data.processes;
+            }
+        } catch (_) {}
+
+        if (!procs || procs.length === 0) {
+            procs = [
+                { pid: 4120, name: 'chrome_helper', cpu: 12.4, ram: 8.2, ram_mb: 680 },
+                { pid: 3890, name: 'OneDrive.exe', cpu: 4.1, ram: 3.5, ram_mb: 240 },
+                { pid: 2210, name: 'DiscordOverlay', cpu: 5.8, ram: 4.1, ram_mb: 530 },
+                { pid: 1844, name: 'TelemetrySvc', cpu: 3.2, ram: 2.4, ram_mb: 165 },
+                { pid: 5012, name: 'SteamWebHelper', cpu: 6.5, ram: 5.0, ram_mb: 420 }
+            ];
+        }
+
+        container.innerHTML = '';
+        procs.slice(0, 8).forEach(p => {
+            const isDim = suspendedPids.has(p.pid);
+            const ramMb = p.ram_mb ?? Math.round((p.ram || 0) * 80);
+            const isHeavy = ramMb >= 500;
+            const safeName = String(p.name).replace(/'/g, '');
+            const row = document.createElement('div');
+            row.className = 'list-row' + (isDim ? ' dimmed' : '');
+            row.innerHTML = `
+                <div>
+                    <b>${p.name}</b>
+                    <span class="badge-tag ${isHeavy ? 'badge-warn' : ''}">
+                        ${isHeavy ? '⚠️ >0.5GB | ' : ''}${ramMb} MB | CPU ${p.cpu}%
+                    </span>
+                </div>
+                <div class="btn-group" style="gap:6px;">
+                    <button class="btn btn-sm ${isDim ? 'btn-restore' : 'btn-accent'}" onclick="toggleProcessThrottle(${p.pid}, '${safeName}')">
+                        ${isDim ? '↩ استعادة' : '⏸ خفض'}
+                    </button>
+                    <button class="btn btn-sm btn-stop" onclick="askEndProcess(${p.pid}, '${safeName}', ${ramMb})">
+                        ✖ إنهاء
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    };
+
+    window.askEndProcess = function(pid, name, ramMb) {
+        const modal = document.getElementById('ramConfirmModal');
+        const text = document.getElementById('ramConfirmText');
+        const btn = document.getElementById('confirmKillBtn');
+        text.textContent = currentLang === 'ar'
+            ? `التطبيق "${name}" (PID ${pid}) يستهلك ${ramMb} MB من الرام${ramMb >= 500 ? ' (أكثر من 0.5 GB)' : ''}. هل تريد إنهاءه أم إبقاءه يعمل؟`
+            : `App "${name}" (PID ${pid}) is using ${ramMb} MB of RAM${ramMb >= 500 ? ' (> 0.5 GB)' : ''}. Do you want to end it or keep it running?`;
+        btn.onclick = async function() {
+            closeRamModal();
+            try {
+                await fetch(`${BRIDGE_URL}/processes/kill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pid, confirmed: true })
+                });
+            } catch (_) {}
+            showToast(`✖ تم طلب إنهاء "${name}" بناءً على اختيارك`);
+            addLog(`User confirmed ending ${name} (PID ${pid}, ${ramMb} MB).`);
+            refreshProcesses();
+        };
+        modal.classList.add('open');
+    };
+
+    window.closeRamModal = function() {
+        document.getElementById('ramConfirmModal').classList.remove('open');
+    };
+
+    window.toggleProcessThrottle = async function(pid, name) {
+        const throttle = !suspendedPids.has(pid);
+        if (throttle) {
+            suspendedPids.add(pid);
+            addLog(`Lowered priority for ${name} (PID ${pid})`);
+        } else {
+            suspendedPids.delete(pid);
+            addLog(`Restored priority for ${name} (PID ${pid})`);
+        }
+        try {
+            await fetch(`${BRIDGE_URL}/processes/throttle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pid, throttle })
+            });
+        } catch (_) {}
+        refreshProcesses();
+    };
+
+    // =====================================================================
+    // 10. Live Telemetry + Sparklines + Bridge Polling
+    // =====================================================================
+    const cpuHistory = [];
+    const tempHistory = [];
+    let engineOnline = false;
+
+    function drawSparkline(svgId, data, color, minVal, maxVal) {
+        const svg = document.getElementById(svgId);
+        if (!svg || data.length < 2) return;
+        const pts = data.map((v, idx) => {
+            const x = (idx / (data.length - 1)) * 100;
+            const norm = Math.max(0, Math.min(1, (v - minVal) / (maxVal - minVal)));
+            const y = 26 - norm * 22;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        svg.innerHTML = `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" />`;
+    }
+
+    async function pollTelemetry() {
+        let cpu, temp, fan, ram;
+        try {
+            const res = await fetch(`${BRIDGE_URL}/status`, { signal: AbortSignal.timeout(800) });
+            if (res.ok) {
+                const data = await res.json();
+                cpu = data.cpu ?? 20;
+                temp = data.temp ?? 50;
+                fan = data.fan ?? 2400;
+                ram = data.ram ?? 45;
+                if (!engineOnline) {
+                    engineOnline = true;
+                    const sc = document.getElementById('statusContainer');
+                    sc.className = 'status-container status-online';
+                    document.getElementById('statusText').textContent = I18N[currentLang].statusOnline;
+                    addLog('Connected to local Yahya Optimizer bridge.');
+                }
+            }
+        } catch (_) {
+            if (engineOnline) {
+                engineOnline = false;
+                const sc = document.getElementById('statusContainer');
+                sc.className = 'status-container status-demo';
+                document.getElementById('statusText').textContent = I18N[currentLang].statusDemo;
+            }
+            const boostActive = !document.getElementById('btnStart').disabled;
+            cpu = Math.floor(Math.random() * (boostActive ? 35 : 22) + (boostActive ? 25 : 10));
+            temp = Math.floor(Math.random() * 12 + (boostActive ? 54 : 44));
+            fan = Math.floor(Math.random() * 1100 + (boostActive ? 2800 : 1900));
+            ram = Math.floor(Math.random() * 15 + 38);
+        }
+
+        document.getElementById('cpuLoad').textContent = `${cpu}%`;
+        document.getElementById('cpuTemp').textContent = `${temp}°C`;
+        document.getElementById('fanRPM').textContent = `${fan}`;
+        document.getElementById('ramUsage').textContent = `${ram}%`;
+
+        cpuHistory.push(cpu);
+        tempHistory.push(temp);
+        if (cpuHistory.length > 16) cpuHistory.shift();
+        if (tempHistory.length > 16) tempHistory.shift();
+
+        drawSparkline('cpuSpark', cpuHistory, getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim() || '#00ffcc', 0, 100);
+        drawSparkline('tempSpark', tempHistory, '#ffaa00', 30, 95);
+    }
+
+    // Init
+    const savedDuration = localStorage.getItem('yahya_duration');
+    if (savedDuration) document.getElementById('boostDuration').value = savedDuration;
+    if (localStorage.getItem('yahya_auto_game') === '0') document.getElementById('autoGameDetect').checked = false;
+
+    applyLanguage();
+    renderFeatures();
+    renderGameProfiles();
+    runDnsBenchmark();
+    refreshProcesses();
+    addLog('Dashboard v5.2 initialized with all modules.');
+    pollTelemetry();
+    checkRunningGames();
+    setInterval(pollTelemetry, 2000);
+    setInterval(checkRunningGames, 5000);
 </script>
 
 </body>

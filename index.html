@@ -733,25 +733,25 @@
         </div>
 
         <div class="control-card">
-            <h3 data-i18n="monitorTitle">📊 المراقبة الفورية</h3>
+            <h3 data-i18n="monitorTitle">📊 المراقبة الفورية الحقيقية</h3>
             <div class="monitor-grid">
                 <div class="monitor-item">
-                    <div class="value" id="cpuLoad">--%</div>
-                    <div class="label" data-i18n="cpuLoad">تحميل المعالج</div>
+                    <div class="value" id="cpuLoad">--</div>
+                    <div class="label" id="cpuLabel" data-i18n="cpuLoad">تحميل المعالج</div>
                     <svg class="sparkline" id="cpuSpark" viewBox="0 0 100 28" preserveAspectRatio="none"></svg>
                 </div>
                 <div class="monitor-item">
-                    <div class="value" id="cpuTemp">--°C</div>
-                    <div class="label" data-i18n="cpuTemp">حرارة المعالج</div>
+                    <div class="value" id="cpuTemp">--</div>
+                    <div class="label" id="tempLabel" data-i18n="cpuTemp">حرارة المعالج</div>
                     <svg class="sparkline" id="tempSpark" viewBox="0 0 100 28" preserveAspectRatio="none"></svg>
                 </div>
-                <div class="monitor-item">
+                <div class="monitor-item" id="fanCard">
                     <div class="value" id="fanRPM">--</div>
-                    <div class="label" data-i18n="fanRpm">سرعة المروحة</div>
+                    <div class="label" id="fanLabel" data-i18n="fanRpm">سرعة المروحة</div>
                 </div>
                 <div class="monitor-item">
-                    <div class="value" id="ramUsage">--%</div>
-                    <div class="label" data-i18n="ramUsage">استهلاك الرام</div>
+                    <div class="value" id="ramUsage">--</div>
+                    <div class="label" id="ramLabel" data-i18n="ramUsage">استهلاك الرام</div>
                 </div>
             </div>
         </div>
@@ -1041,23 +1041,38 @@
     };
 
     // =====================================================================
-    // 3. OS Detection
+    // 3. OS & Real Hardware Detection
     // =====================================================================
     const ua = navigator.userAgent.toLowerCase();
-    let os = { name: 'Unknown', type: 'unknown', icon: '🖥️', file: '#' };
-    if (ua.includes('win')) {
-        os = { name: 'Windows', type: 'windows', icon: '🪟', file: 'Yahya_Optimizer_Win.zip' };
+    let os = { name: 'Unknown', type: 'unknown', icon: '🖥️', file: '#', mobile: false };
+    if (ua.includes('android')) {
+        os = { name: 'Android', type: 'android', icon: '🤖', file: '#', mobile: true };
+    } else if (ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod')) {
+        os = { name: 'iOS', type: 'ios', icon: '📱', file: '#', mobile: true };
+    } else if (ua.includes('win')) {
+        os = { name: 'Windows', type: 'windows', icon: '🪟', file: 'Yahya_Optimizer_Win.zip', mobile: false };
     } else if (ua.includes('linux')) {
-        os = { name: 'Linux', type: 'linux', icon: '🐧', file: 'Yahya_Optimizer_Linux.tar.xz' };
+        os = { name: 'Linux', type: 'linux', icon: '🐧', file: 'Yahya_Optimizer_Linux.tar.xz', mobile: false };
     } else if (ua.includes('mac')) {
-        os = { name: 'macOS', type: 'macos', icon: '🍎', file: 'Yahya_Optimizer_Mac.tar.xz' };
+        os = { name: 'macOS', type: 'macos', icon: '🍎', file: 'Yahya_Optimizer_Mac.tar.xz', mobile: false };
     }
+
+    const hwCores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Cores` : '';
+    const hwRam = navigator.deviceMemory ? `${navigator.deviceMemory} GB RAM` : '';
+    const hwSpec = [hwCores, hwRam].filter(Boolean).join(' • ');
+
     document.getElementById('osIcon').textContent = os.icon;
-    document.getElementById('osName').textContent = os.name;
-    document.getElementById('osDetail').textContent = os.type !== 'unknown'
-        ? '✅ نظامك مدعوم بالكامل – جاهز للتحميل'
-        : '⚠️ نظامك غير مدعوم رسمياً';
-    document.getElementById('downloadMainBtn').href = os.file;
+    document.getElementById('osName').textContent = os.name + (hwSpec ? ` (${hwSpec})` : '');
+    if (os.mobile) {
+        document.getElementById('osDetail').textContent = '📱 وضع الهاتف: مراقبة حقيقية للشاشة والبطارية والشبكة (بدون مروحة)';
+        document.getElementById('downloadMainBtn').style.display = 'none';
+        document.getElementById('fanCard').style.display = 'none';
+    } else {
+        document.getElementById('osDetail').textContent = os.type !== 'unknown'
+            ? '✅ نظامك مدعوم بالكامل – جاهز للتحميل'
+            : '⚠️ نظامك غير مدعوم رسمياً';
+        document.getElementById('downloadMainBtn').href = os.file;
+    }
 
     // =====================================================================
     // 4. Core Features & Toggles
@@ -1577,11 +1592,38 @@
     };
 
     // =====================================================================
-    // 10. Live Telemetry + Sparklines + Bridge Polling
+    // 10. Real-Time Browser & Bridge Telemetry (No Fake Random Numbers)
     // =====================================================================
-    const cpuHistory = [];
-    const tempHistory = [];
+    const metric1History = [];
+    const metric2History = [];
     let engineOnline = false;
+    let liveFps = 0;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    let batteryInfo = { level: null, charging: false };
+
+    function measureFps(now) {
+        frameCount++;
+        if (now - lastFpsTime >= 1000) {
+            liveFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+            frameCount = 0;
+            lastFpsTime = now;
+        }
+        requestAnimationFrame(measureFps);
+    }
+    requestAnimationFrame(measureFps);
+
+    if (navigator.getBattery) {
+        navigator.getBattery().then(bat => {
+            const updateBat = () => {
+                batteryInfo.level = Math.round(bat.level * 100);
+                batteryInfo.charging = bat.charging;
+            };
+            updateBat();
+            bat.addEventListener('levelchange', updateBat);
+            bat.addEventListener('chargingchange', updateBat);
+        }).catch(() => {});
+    }
 
     function drawSparkline(svgId, data, color, minVal, maxVal) {
         const svg = document.getElementById(svgId);
@@ -1596,15 +1638,17 @@
     }
 
     async function pollTelemetry() {
-        let cpu, temp, fan, ram;
+        let usedBridge = false;
         try {
             const res = await fetch(`${BRIDGE_URL}/status`, { signal: AbortSignal.timeout(800) });
             if (res.ok) {
                 const data = await res.json();
-                cpu = data.cpu ?? 20;
-                temp = data.temp ?? 50;
-                fan = data.fan ?? 2400;
-                ram = data.ram ?? 45;
+                usedBridge = true;
+                const cpu = data.cpu ?? 0;
+                const temp = data.temp ?? 0;
+                const fan = data.fan ?? 0;
+                const ram = data.ram ?? 0;
+
                 if (!engineOnline) {
                     engineOnline = true;
                     const sc = document.getElementById('statusContainer');
@@ -1612,33 +1656,86 @@
                     document.getElementById('statusText').textContent = I18N[currentLang].statusOnline;
                     addLog('Connected to local Yahya Optimizer bridge.');
                 }
+
+                document.getElementById('cpuLabel').textContent = I18N[currentLang].cpuLoad;
+                document.getElementById('tempLabel').textContent = I18N[currentLang].cpuTemp;
+                document.getElementById('fanLabel').textContent = I18N[currentLang].fanRpm;
+                document.getElementById('ramLabel').textContent = I18N[currentLang].ramUsage;
+
+                document.getElementById('cpuLoad').textContent = `${cpu}%`;
+                document.getElementById('cpuTemp').textContent = `${temp}°C`;
+                document.getElementById('fanRPM').textContent = `${fan}`;
+                document.getElementById('ramUsage').textContent = `${ram}%`;
+                if (!os.mobile) document.getElementById('fanCard').style.display = '';
+
+                metric1History.push(cpu);
+                metric2History.push(temp);
+                if (metric1History.length > 16) metric1History.shift();
+                if (metric2History.length > 16) metric2History.shift();
+                drawSparkline('cpuSpark', metric1History, getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim() || '#00ffcc', 0, 100);
+                drawSparkline('tempSpark', metric2History, '#ffaa00', 30, 95);
             }
-        } catch (_) {
+        } catch (_) {}
+
+        if (!usedBridge) {
             if (engineOnline) {
                 engineOnline = false;
                 const sc = document.getElementById('statusContainer');
                 sc.className = 'status-container status-demo';
-                document.getElementById('statusText').textContent = I18N[currentLang].statusDemo;
             }
-            const boostActive = !document.getElementById('btnStart').disabled;
-            cpu = Math.floor(Math.random() * (boostActive ? 35 : 22) + (boostActive ? 25 : 10));
-            temp = Math.floor(Math.random() * 12 + (boostActive ? 54 : 44));
-            fan = Math.floor(Math.random() * 1100 + (boostActive ? 2800 : 1900));
-            ram = Math.floor(Math.random() * 15 + 38);
+            document.getElementById('statusText').textContent = currentLang === 'ar'
+                ? '📡 وضع المستشعرات الحقيقية للمتصفح (بيانات حية من جهازك)'
+                : '📡 Real Browser Telemetry Mode (Live Device Sensors)';
+
+            // Card 1: Real Screen FPS
+            document.getElementById('cpuLabel').textContent = currentLang === 'ar' ? 'معدل الإطارات الحقيقي (FPS)' : 'Real Screen FPS';
+            document.getElementById('cpuLoad').textContent = liveFps > 0 ? `${liveFps} FPS` : '...';
+
+            // Card 2: Real Battery % (or Network RTT if no battery API)
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (batteryInfo.level !== null) {
+                document.getElementById('tempLabel').textContent = currentLang === 'ar' ? 'البطارية الحقيقية' : 'Real Battery';
+                document.getElementById('cpuTemp').textContent = `${batteryInfo.level}%${batteryInfo.charging ? ' ⚡' : ''}`;
+                metric2History.push(batteryInfo.level);
+            } else if (conn && typeof conn.rtt === 'number') {
+                document.getElementById('tempLabel').textContent = currentLang === 'ar' ? 'استجابة الشبكة (RTT)' : 'Network RTT';
+                document.getElementById('cpuTemp').textContent = `${conn.rtt} ms`;
+                metric2History.push(conn.rtt);
+            } else {
+                document.getElementById('tempLabel').textContent = currentLang === 'ar' ? 'أنوية المعالج' : 'CPU Cores';
+                document.getElementById('cpuTemp').textContent = `${navigator.hardwareConcurrency || '--'}`;
+            }
+
+            // Card 3: Hide Fan RPM on mobile/fanless devices; show N/A on desktop without bridge
+            if (os.mobile) {
+                document.getElementById('fanCard').style.display = 'none';
+            } else {
+                document.getElementById('fanLabel').textContent = I18N[currentLang].fanRpm;
+                document.getElementById('fanRPM').textContent = 'N/A';
+            }
+
+            // Card 4: Real JS Heap / Device RAM + Network Speed
+            const mem = performance.memory;
+            if (mem && mem.jsHeapSizeLimit > 0) {
+                const usedMb = Math.round(mem.usedJSHeapSize / 1048576);
+                document.getElementById('ramLabel').textContent = currentLang === 'ar' ? 'ذاكرة المتصفح الحية' : 'Live Tab Memory';
+                document.getElementById('ramUsage').textContent = `${usedMb} MB`;
+            } else if (conn && conn.downlink) {
+                document.getElementById('ramLabel').textContent = currentLang === 'ar' ? 'سرعة الشبكة' : 'Net Speed';
+                document.getElementById('ramUsage').textContent = `${conn.downlink} Mbps`;
+            } else if (navigator.deviceMemory) {
+                document.getElementById('ramLabel').textContent = currentLang === 'ar' ? 'ذاكرة الجهاز' : 'Device RAM';
+                document.getElementById('ramUsage').textContent = `${navigator.deviceMemory} GB`;
+            } else {
+                document.getElementById('ramUsage').textContent = 'N/A';
+            }
+
+            if (liveFps > 0) metric1History.push(liveFps);
+            if (metric1History.length > 16) metric1History.shift();
+            if (metric2History.length > 16) metric2History.shift();
+            drawSparkline('cpuSpark', metric1History, getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim() || '#00ffcc', 0, 144);
+            drawSparkline('tempSpark', metric2History, '#ffaa00', 0, 100);
         }
-
-        document.getElementById('cpuLoad').textContent = `${cpu}%`;
-        document.getElementById('cpuTemp').textContent = `${temp}°C`;
-        document.getElementById('fanRPM').textContent = `${fan}`;
-        document.getElementById('ramUsage').textContent = `${ram}%`;
-
-        cpuHistory.push(cpu);
-        tempHistory.push(temp);
-        if (cpuHistory.length > 16) cpuHistory.shift();
-        if (tempHistory.length > 16) tempHistory.shift();
-
-        drawSparkline('cpuSpark', cpuHistory, getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim() || '#00ffcc', 0, 100);
-        drawSparkline('tempSpark', tempHistory, '#ffaa00', 30, 95);
     }
 
     // Init
@@ -1651,7 +1748,7 @@
     renderGameProfiles();
     runDnsBenchmark();
     refreshProcesses();
-    addLog('Dashboard v5.2 initialized with all modules.');
+    addLog('Dashboard v5.2 initialized with real-time device telemetry.');
     pollTelemetry();
     checkRunningGames();
     setInterval(pollTelemetry, 2000);

@@ -833,9 +833,10 @@
                 <code class="tutorial-code">sudo ./Yahya_Optimizer_Linux --boost 30</code>
             </div>
             <div class="tutorial-step">
-                <h4 data-i18n="tutStep2Title">2️⃣ ربط لوحة التحكم بالمحرك</h4>
-                <div data-i18n="tutStep2Desc">شغّل ملف الجسر المحلي لقراءة الحرارة وسرعة المروحة والعمليات الحقيقية مباشرة في المتصفح:</div>
+                <h4 data-i18n="tutStep2Title">2️⃣ ربط لوحة التحكم بالمحرك (PC / Android)</h4>
+                <div data-i18n="tutStep2Desc">شغّل الجسر المحلي على الكمبيوتر أو في تطبيق Termux على أندرويد لقراءة الحرارة والمروحة (إن وجدت) والعمليات الحقيقية:</div>
                 <code class="tutorial-code">python3 engine_bridge.py</code>
+                <code class="tutorial-code">curl -O https://yahiaelshafi0106.github.io/yahia-optimiser/engine_bridge.py &amp;&amp; python3 engine_bridge.py</code>
             </div>
             <div class="tutorial-step">
                 <h4 data-i18n="tutStep3Title">3️⃣ تحكم آمن في الرام (&gt; 0.5 GB)</h4>
@@ -865,6 +866,10 @@
     </section>
 
     <footer>
+        <div style="margin-bottom:10px; color:#cbd5e1; font-size:0.92rem;">
+            🐛 <span data-i18n="bugReportText">وجدت مشكلة أو خطأ؟ يرجى الإبلاغ عبر البريد الإلكتروني:</span>
+            <a href="mailto:yahia.elshafi0106@gmail.com" style="color:var(--main-color); font-weight:700;">yahia.elshafi0106@gmail.com</a>
+        </div>
         COPYRIGHT &copy; 2026 YAHYA OPTIMIZER - CREATED BY YAHYA THE DEVELOPER
     </footer>
 </div>
@@ -883,7 +888,7 @@
 </div>
 
 <script>
-    const BRIDGE_URL = 'http://127.0.0.1:8765';
+    const BRIDGE_URL = 'http://localhost:8765';
 
     // =====================================================================
     // 1. Themes & PWA Registration
@@ -966,6 +971,7 @@
             modalTitle: '⚠️ تأكيد إنهاء التطبيق',
             modalConfirm: 'نعم، إنهاء التطبيق',
             modalCancel: 'لا، إبقاءه يعمل',
+            bugReportText: 'وجدت مشكلة أو خطأ؟ يرجى الإبلاغ عبر البريد الإلكتروني:',
             featuresTitle: '⚔️ قائمة التقنيات البلاتينية (40 ميزة)',
             searchPlaceholder: 'ابحث عن ميزة...'
         },
@@ -1008,8 +1014,8 @@
             tutorialTitle: '📘 Quick Start Tutorial',
             tutStep1Title: '1️⃣ Download & Run Native Engine',
             tutStep1Desc: 'Download the build for your OS (Windows / Linux / macOS) and run it with admin/sudo privileges for full optimization.',
-            tutStep2Title: '2️⃣ Connect Dashboard to Local Bridge',
-            tutStep2Desc: 'Run the local bridge script to stream real CPU, temperature, fan RPM, and processes to the browser:',
+            tutStep2Title: '2️⃣ Connect Dashboard to Local Bridge (PC / Android)',
+            tutStep2Desc: 'Run the local bridge on your PC or in Termux on Android to stream real CPU, temperature, fan (if present), and processes:',
             tutStep3Title: '3️⃣ Safe High-RAM Guard (> 0.5 GB)',
             tutStep3Desc: 'No app using over 500 MB of RAM is ever closed automatically — the optimizer always asks your permission first.',
             tutStep4Title: '4️⃣ Backup & One-Click Restore',
@@ -1017,6 +1023,7 @@
             modalTitle: '⚠️ Confirm Ending App',
             modalConfirm: 'Yes, End App',
             modalCancel: 'No, Keep Running',
+            bugReportText: 'Found a bug? Please report it by email:',
             featuresTitle: '⚔️ Platinum Technologies (40 Features)',
             searchPlaceholder: 'Search features...'
         }
@@ -1645,8 +1652,9 @@
                 const data = await res.json();
                 usedBridge = true;
                 const cpu = data.cpu ?? 0;
-                const temp = data.temp ?? 0;
-                const fan = data.fan ?? 0;
+                const temp = data.temp;
+                const fan = data.fan;
+                const hasFan = Boolean(data.has_fan && fan !== null && fan !== undefined);
                 const ram = data.ram ?? 0;
 
                 if (!engineOnline) {
@@ -1663,17 +1671,21 @@
                 document.getElementById('ramLabel').textContent = I18N[currentLang].ramUsage;
 
                 document.getElementById('cpuLoad').textContent = `${cpu}%`;
-                document.getElementById('cpuTemp').textContent = `${temp}°C`;
-                document.getElementById('fanRPM').textContent = `${fan}`;
+                document.getElementById('cpuTemp').textContent = (temp !== null && temp !== undefined) ? `${temp}°C` : 'N/A';
+                if (hasFan) {
+                    document.getElementById('fanCard').style.display = '';
+                    document.getElementById('fanRPM').textContent = `${fan}`;
+                } else {
+                    document.getElementById('fanCard').style.display = 'none';
+                }
                 document.getElementById('ramUsage').textContent = `${ram}%`;
-                if (!os.mobile) document.getElementById('fanCard').style.display = '';
 
                 metric1History.push(cpu);
-                metric2History.push(temp);
+                if (temp !== null && temp !== undefined) metric2History.push(temp);
                 if (metric1History.length > 16) metric1History.shift();
                 if (metric2History.length > 16) metric2History.shift();
                 drawSparkline('cpuSpark', metric1History, getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim() || '#00ffcc', 0, 100);
-                drawSparkline('tempSpark', metric2History, '#ffaa00', 30, 95);
+                drawSparkline('tempSpark', metric2History, '#ffaa00', 20, 95);
             }
         } catch (_) {}
 

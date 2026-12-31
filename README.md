@@ -55,8 +55,10 @@ Then visit `http://localhost:8080`.
 - `manifest.json` & `sw.js` — PWA offline caching
 - `Yahya_Optimizer_Win.zip` / `Yahya_Optimizer_Linux.tar.xz` / `Yahya_Optimizer_Mac.tar.xz` — Prebuilt native packages
 
-## 🤝 Contributing
+## 🤝 Contributing & Bug Reports
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+Found a bug? Please report it by sending an email to: **yahia.elshafi0106@gmail.com**
 
 ## 📄 License
 This project is open-source under the [MIT License](LICENSE).

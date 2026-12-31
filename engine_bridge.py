@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Yahya Optimizer v5.2 - Cross-Platform Local Engine Bridge
-Runs on http://127.0.0.1:8765 using Python 3 standard library (no external deps required).
-Provides real-time telemetry, DNS latency benchmarking, process inspection,
-game detection, and safe configuration snapshots for the web dashboard.
+Yahya Optimizer v5.3 - Cross-Platform Local Engine Bridge
+Runs on http://localhost:8765 (127.0.0.1:8765) using Python 3 standard library.
+Reads REAL-TIME CPU %, RAM %, Temperature (C), and Fan RPM (if hardware fan exists)
+on Windows, Linux, macOS, and Android (Termux).
 """
 
 import json
@@ -26,6 +26,8 @@ STATE = {
     "active_dns": None,
 }
 
+_LAST_CPU_TIMES = None
+
 KNOWN_GAMES = {
     "javaw": "Minecraft (Java)",
     "minecraft": "Minecraft",
@@ -45,62 +47,201 @@ DNS_SERVERS = [
 ]
 
 
-def get_cpu_load_linux() -> int:
+def _run_cmd(cmd: list, timeout: float = 1.5) -> str:
     try:
-        load1, _, _ = os.getloadavg()
+        return subprocess.check_output(
+            cmd, text=True, stderr=subprocess.DEVNULL, timeout=timeout
+        ).strip()
+    except Exception:
+        return ""
+
+
+def get_cpu_load() -> int:
+    global _LAST_CPU_TIMES
+    sys_name = platform.system().lower()
+
+    if sys_name == "linux":
+        try:
+            with open("/proc/stat", "r", encoding="utf-8") as f:
+                parts = f.readline().split()
+            if parts and parts[0] == "cpu":
+                vals = [int(x) for x in parts[1:8]]
+                idle = vals[3] + (vals[4] if len(vals) > 4 else 0)
+                total = sum(vals)
+                if _LAST_CPU_TIMES is not None:
+                    prev_total, prev_idle = _LAST_CPU_TIMES
+                    dt = total - prev_total
+                    di = idle - prev_idle
+                    _LAST_CPU_TIMES = (total, idle)
+                    if dt > 0:
+                        return min(100, max(0, int(((dt - di) * 100) / dt)))
+                _LAST_CPU_TIMES = (total, idle)
+        except Exception:
+            pass
+        try:
+            load1, _, _ = os.getloadavg()
+            cores = os.cpu_count() or 1
+            return min(100, max(0, int((load1 / cores) * 100)))
+        except Exception:
+            return 0
+
+    if sys_name == "windows":
+        out = _run_cmd(["wmic", "cpu", "get", "loadpercentage", "/value"])
+        for line in out.splitlines():
+            if "LoadPercentage=" in line:
+                try:
+                    return min(100, max(0, int(line.split("=", 1)[1].strip())))
+                except Exception:
+                    pass
+        return 0
+
+    if sys_name == "darwin":
+        out = _run_cmd(["ps", "-A", "-o", "%cpu"])
+        total = 0.0
+        for line in out.splitlines()[1:]:
+            try:
+                total += float(line.strip())
+            except Exception:
+                pass
         cores = os.cpu_count() or 1
-        return min(100, max(1, int((load1 / cores) * 100)))
-    except Exception:
-        return 18
+        return min(100, max(0, int(total / cores)))
+
+    return 0
 
 
-def get_ram_usage_linux() -> int:
-    try:
-        meminfo = {}
-        with open("/proc/meminfo", "r", encoding="utf-8") as f:
-            for line in f:
-                parts = line.split(":")
-                if len(parts) == 2:
-                    meminfo[parts[0].strip()] = int(parts[1].strip().split()[0])
-        total = meminfo.get("MemTotal", 1)
-        avail = meminfo.get("MemAvailable", total // 2)
-        used_pct = int(((total - avail) / total) * 100)
-        return min(100, max(1, used_pct))
-    except Exception:
-        return 42
+def get_ram_usage() -> int:
+    sys_name = platform.system().lower()
+
+    if sys_name == "linux":
+        try:
+            meminfo = {}
+            with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                for line in f:
+                    parts = line.split(":")
+                    if len(parts) == 2:
+                        meminfo[parts[0].strip()] = int(parts[1].strip().split()[0])
+            total = meminfo.get("MemTotal", 1)
+            avail = meminfo.get("MemAvailable", meminfo.get("MemFree", total // 2))
+            return min(100, max(0, int(((total - avail) / total) * 100)))
+        except Exception:
+            return 0
+
+    if sys_name == "windows":
+        out = _run_cmd(["wmic", "OS", "get", "FreePhysicalMemory,TotalVisibleMemorySize", "/Value"])
+        vals = {}
+        for line in out.splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                try:
+                    vals[k.strip()] = int(v.strip())
+                except Exception:
+                    pass
+        total = vals.get("TotalVisibleMemorySize", 0)
+        free = vals.get("FreePhysicalMemory", 0)
+        if total > 0:
+            return min(100, max(0, int(((total - free) * 100) / total)))
+        return 0
+
+    if sys_name == "darwin":
+        total_bytes = int(_run_cmd(["sysctl", "-n", "hw.memsize"]) or "0")
+        vm_out = _run_cmd(["vm_stat"])
+        free_pages = 0
+        for line in vm_out.splitlines():
+            if "Pages free:" in line or "Pages inactive:" in line:
+                digits = "".join(c for c in line if c.isdigit())
+                if digits:
+                    free_pages += int(digits)
+        if total_bytes > 0:
+            free_bytes = free_pages * 4096
+            return min(100, max(0, int(((total_bytes - free_bytes) * 100) / total_bytes)))
+        return 0
+
+    return 0
 
 
-def get_cpu_temp() -> int:
-    try:
+def get_cpu_temp():
+    sys_name = platform.system().lower()
+
+    if sys_name == "linux":
+        best = None
         thermal_dir = Path("/sys/class/thermal")
         if thermal_dir.exists():
-            for zone in sorted(thermal_dir.glob("thermal_zone*/temp")):
-                val = int(zone.read_text(encoding="utf-8").strip())
-                if val > 1000:
-                    val //= 1000
-                if 20 <= val <= 115:
+            for zone in sorted(thermal_dir.glob("thermal_zone*")):
+                try:
+                    t_raw = int((zone / "temp").read_text(encoding="utf-8").strip())
+                    if t_raw > 1000:
+                        t_raw //= 1000
+                    if 15 <= t_raw <= 115:
+                        ztype = (zone / "type").read_text(encoding="utf-8").lower() if (zone / "type").exists() else ""
+                        if any(k in ztype for k in ("cpu", "soc", "x86", "tsens", "ap")):
+                            return t_raw
+                        if best is None or t_raw > best:
+                            best = t_raw
+                except Exception:
+                    pass
+        if best is not None:
+            return best
+        # Android battery temp fallback (tenths of C)
+        bat_temp = Path("/sys/class/power_supply/battery/temp")
+        if bat_temp.exists():
+            try:
+                val = int(bat_temp.read_text(encoding="utf-8").strip())
+                if val > 100:
+                    val //= 10
+                if 10 <= val <= 80:
                     return val
-    except Exception:
-        pass
-    return 48
+            except Exception:
+                pass
+        return None
+
+    if sys_name == "windows":
+        out = _run_cmd([
+            "powershell", "-NoProfile", "-Command",
+            "(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue | Select-Object -First 1).CurrentTemperature"
+        ], timeout=2.0)
+        if out.isdigit():
+            raw = int(out)
+            if raw > 2732:
+                return int((raw - 2732) / 10)
+        return None
+
+    if sys_name == "darwin":
+        out = _run_cmd(["sysctl", "-n", "machdep.xcpm.cpu_thermal_level"])
+        if out.isdigit():
+            return 45 + int(out)
+        return None
+
+    return None
+
+
+def get_fan_rpm():
+    sys_name = platform.system().lower()
+    if sys_name == "linux":
+        hwmon = Path("/sys/class/hwmon")
+        if hwmon.exists():
+            for fan_input in sorted(hwmon.glob("hwmon*/fan*_input")):
+                try:
+                    rpm = int(fan_input.read_text(encoding="utf-8").strip())
+                    if rpm >= 0:
+                        return rpm
+                except Exception:
+                    pass
+    return None
 
 
 def get_telemetry() -> dict:
     if STATE["boost_active"] and time.time() >= STATE["boost_ends_at"]:
         STATE["boost_active"] = False
 
-    sys_name = platform.system().lower()
-    cpu = get_cpu_load_linux() if sys_name == "linux" else 22
-    ram = get_ram_usage_linux() if sys_name == "linux" else 44
-    temp = get_cpu_temp()
-    fan = 2200 + (cpu * 18)
+    fan_rpm = get_fan_rpm()
     return {
         "ok": True,
         "os": platform.system(),
-        "cpu": cpu,
-        "ram": ram,
-        "temp": temp,
-        "fan": fan,
+        "cpu": get_cpu_load(),
+        "ram": get_ram_usage(),
+        "temp": get_cpu_temp(),
+        "fan": fan_rpm,
+        "has_fan": fan_rpm is not None,
         "boost_active": STATE["boost_active"],
         "active_dns": STATE["active_dns"],
     }
@@ -129,33 +270,35 @@ def list_processes() -> list:
     try:
         if sys_name == "linux":
             out = subprocess.check_output(
-                ["ps", "-eo", "pid,pcpu,pmem,comm", "--sort=-pcpu"],
+                ["ps", "-eo", "pid,pcpu,pmem,rss,comm", "--sort=-rss"],
                 text=True,
                 stderr=subprocess.DEVNULL,
             )
             for line in out.splitlines()[1:13]:
-                parts = line.split(None, 3)
-                if len(parts) == 4:
+                parts = line.split(None, 4)
+                if len(parts) == 5:
                     procs.append({
                         "pid": int(parts[0]),
                         "cpu": float(parts[1]),
                         "ram": float(parts[2]),
-                        "name": parts[3].strip(),
+                        "ram_mb": round(int(parts[3]) / 1024, 1),
+                        "name": parts[4].strip(),
                     })
         elif sys_name == "darwin":
             out = subprocess.check_output(
-                ["ps", "-eo", "pid,pcpu,pmem,comm", "-r"],
+                ["ps", "-eo", "pid,pcpu,pmem,rss,comm", "-m"],
                 text=True,
                 stderr=subprocess.DEVNULL,
             )
             for line in out.splitlines()[1:13]:
-                parts = line.split(None, 3)
-                if len(parts) == 4:
+                parts = line.split(None, 4)
+                if len(parts) == 5:
                     procs.append({
                         "pid": int(parts[0]),
                         "cpu": float(parts[1]),
                         "ram": float(parts[2]),
-                        "name": parts[3].strip(),
+                        "ram_mb": round(int(parts[3]) / 1024, 1),
+                        "name": parts[4].strip(),
                     })
         elif sys_name == "windows":
             import csv
@@ -165,11 +308,14 @@ def list_processes() -> list:
                 stderr=subprocess.DEVNULL,
             )
             for row in list(csv.reader(out.splitlines()))[:12]:
-                if len(row) >= 2:
+                if len(row) >= 5:
+                    kb_str = "".join(c for c in row[4] if c.isdigit())
+                    ram_mb = round(int(kb_str or 0) / 1024, 1)
                     procs.append({
                         "pid": int(row[1]),
                         "cpu": 0.0,
                         "ram": 0.0,
+                        "ram_mb": ram_mb,
                         "name": row[0],
                     })
     except Exception:
@@ -283,7 +429,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Yahya Optimizer Local Bridge listening on http://{HOST}:{PORT}")
+    print(f"Yahya Optimizer Local Bridge listening on http://localhost:{PORT}")
     server = ThreadingHTTPServer((HOST, PORT), BridgeHandler)
     try:
         server.serve_forever()
